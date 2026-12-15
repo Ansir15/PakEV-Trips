@@ -2,7 +2,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+:root,
+.light {
   --background: #f8faf8;
   --foreground: #111c17;
   --card: #ffffff;
@@ -19,6 +20,11 @@
   --accent-soft-foreground: #9a3412;
   --border: #d8e2dc;
   --ring: #14532d;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-soft: 0 2px 10px -2px rgb(17 28 23 / 0.06), 0 1px 3px 0 rgb(17 28 23 / 0.04);
+  --shadow-card: 0 8px 24px -6px rgb(17 28 23 / 0.08), 0 2px 6px -2px rgb(17 28 23 / 0.04);
 }
 
 .dark {
@@ -38,6 +44,8 @@
   --accent-soft-foreground: #fdba74;
   --border: #26392e;
   --ring: #4ade80;
+  --shadow-soft: 0 2px 10px -2px rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.25);
+  --shadow-card: 0 8px 24px -6px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -58,6 +66,12 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-pill: var(--radius-pill);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-card: var(--shadow-card);
+  --spacing-section: 3.5rem;
 }
 
 html {

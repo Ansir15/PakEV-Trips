@@ -1,16 +1,9 @@
-import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  BatteryCharging,
-  Compass,
-  MapPin,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { AlertTriangle, ArrowRight, BatteryCharging, MapPin, ShieldCheck, Zap } from "lucide-react";
 import { BatteryGauge } from "@/components/battery-gauge";
 import { FadeIn } from "@/components/fade-in";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import { SectionHeader } from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,27 +31,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-card/80 backdrop-blur-xs">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link
-            href="/"
-            aria-label={COPY.nav.homeLabel}
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-foreground"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Compass className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span>{COPY.app.name}</span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Badge variant="default" className="hidden sm:inline-flex">
-              {COPY.nav.offlineReadyBadge}
-            </Badge>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       <main id="main-content" className="flex-1">
         {/* Hero */}
@@ -101,7 +74,8 @@ export default async function HomePage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <BatteryGauge
-                      percent={85}
+                      chargePercent={85}
+                      healthPercent={96}
                       label={`${sampleVehicles[0]?.batteryCapacityKwh ?? 60.5} ${COPY.preview.batteryUnit}`}
                     />
                     <div className="rounded-xl bg-muted/70 p-4 text-sm text-muted-foreground">
@@ -120,9 +94,7 @@ export default async function HomePage() {
         {/* Value highlights */}
         <section className="border-t border-border bg-card/50 py-12 sm:py-16">
           <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {COPY.highlights.sectionTitle}
-            </h2>
+            <SectionHeader title={COPY.highlights.sectionTitle} />
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               {COPY.highlights.items.map((item, idx) => {
                 const Icon =
@@ -156,14 +128,10 @@ export default async function HomePage() {
         {/* Database & Seed Preview */}
         <section id="database-preview" className="border-t border-border py-12 sm:py-16">
           <div className="mx-auto w-full max-w-5xl space-y-10 px-4 sm:px-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {COPY.preview.sectionTitle}
-              </h2>
-              <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-                {COPY.preview.sectionSubtitle}
-              </p>
-            </div>
+            <SectionHeader
+              title={COPY.preview.sectionTitle}
+              description={COPY.preview.sectionSubtitle}
+            />
 
             <div className="grid gap-5 sm:grid-cols-3">
               <Card>
@@ -270,12 +238,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card/60 py-8">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="font-semibold text-foreground">{COPY.footer.copyright}</p>
-          <p>{COPY.footer.note}</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
