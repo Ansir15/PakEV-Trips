@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: pakev-trips-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pakev
+      POSTGRES_PASSWORD: pakev_dev
+      POSTGRES_DB: pakev_trips
+    ports:
+      - "5432:5432"
+    volumes:
+      - pakev_pgdata:/var/lib/postgresql/data
+      - ./docker/init-postgis.sql:/docker-entrypoint-initdb.d/01-init-postgis.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pakev -d pakev_trips"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pakev_pgdata:
