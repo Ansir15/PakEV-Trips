@@ -22,13 +22,13 @@ test.describe("Hidden /design-system page", () => {
     await expect(lightPanel.getByText(COPY.designSystem.tabPlanBBody)).toBeVisible();
 
     // Verify Dialog opens and closes
-    await lightPanel.getByRole("button", { name: COPY.designSystem.dialogTrigger }).click();
+    await lightPanel.getByRole("button", { name: COPY.buttons.openBackupAdvice }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await page.getByRole("button", { name: COPY.designSystem.dialogConfirm }).click();
+    await page.getByRole("button", { name: COPY.buttons.gotIt }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
 
     // Verify Toast triggers cleanly
-    await lightPanel.getByRole("button", { name: COPY.designSystem.toastTrigger }).click();
+    await lightPanel.getByRole("button", { name: COPY.buttons.showSavedMessage }).click();
     await expect(page.getByText(COPY.designSystem.toastTitle)).toBeVisible();
   });
 });

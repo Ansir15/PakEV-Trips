@@ -28,6 +28,7 @@ export default async function HomePage() {
 
   const sampleVehicles = vehicles.slice(0, 4);
   const sampleStations = stations.slice(0, 4);
+  const { highlights, preview } = COPY.sections;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -50,7 +51,7 @@ export default async function HomePage() {
                 <div className="flex flex-col items-start gap-3 pt-1 sm:flex-row sm:items-center">
                   <Button asChild size="lg">
                     <a href="#database-preview">
-                      <span>{COPY.hero.primaryAction}</span>
+                      <span>{COPY.buttons.startTripCheck}</span>
                       <ArrowRight className="h-5 w-5" aria-hidden="true" />
                     </a>
                   </Button>
@@ -62,13 +63,13 @@ export default async function HomePage() {
                 <Card className="border-border/80 bg-card shadow-md">
                   <CardHeader>
                     <div className="flex items-center justify-between gap-2">
-                      <Badge variant="default">{COPY.preview.estimateBadge}</Badge>
+                      <Badge variant="default">{preview.estimateBadge}</Badge>
                       <span className="text-sm font-medium text-muted-foreground">
                         {sampleVehicles[0]?.make} {sampleVehicles[0]?.model}
                       </span>
                     </div>
                     <CardTitle className="pt-2 text-2xl">
-                      {sampleVehicles[0]?.realWorldRangeKm} {COPY.preview.realRangeUnit}
+                      {sampleVehicles[0]?.realWorldRangeKm} {preview.realRangeUnit}
                     </CardTitle>
                     <CardDescription>{COPY.app.disclaimer}</CardDescription>
                   </CardHeader>
@@ -76,13 +77,13 @@ export default async function HomePage() {
                     <BatteryGauge
                       chargePercent={85}
                       healthPercent={96}
-                      label={`${sampleVehicles[0]?.batteryCapacityKwh ?? 60.5} ${COPY.preview.batteryUnit}`}
+                      label={`${sampleVehicles[0]?.batteryCapacityKwh ?? 60.5} ${preview.batteryUnit}`}
                     />
                     <div className="rounded-xl bg-muted/70 p-4 text-sm text-muted-foreground">
                       <p className="font-semibold text-foreground">
-                        {COPY.preview.comingSoonBannerTitle}
+                        {preview.comingSoonBannerTitle}
                       </p>
-                      <p className="mt-1 leading-relaxed">{COPY.preview.comingSoonBannerText}</p>
+                      <p className="mt-1 leading-relaxed">{preview.comingSoonBannerText}</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -94,9 +95,9 @@ export default async function HomePage() {
         {/* Value highlights */}
         <section className="border-t border-border bg-card/50 py-12 sm:py-16">
           <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-            <SectionHeader title={COPY.highlights.sectionTitle} />
+            <SectionHeader title={highlights.title} />
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {COPY.highlights.items.map((item, idx) => {
+              {highlights.items.map((item, idx) => {
                 const Icon =
                   HIGHLIGHT_ICONS[item.id as keyof typeof HIGHLIGHT_ICONS] ?? BatteryCharging;
                 const isDanger = item.id === "danger-zones";
@@ -128,37 +129,34 @@ export default async function HomePage() {
         {/* Database & Seed Preview */}
         <section id="database-preview" className="border-t border-border py-12 sm:py-16">
           <div className="mx-auto w-full max-w-5xl space-y-10 px-4 sm:px-6">
-            <SectionHeader
-              title={COPY.preview.sectionTitle}
-              description={COPY.preview.sectionSubtitle}
-            />
+            <SectionHeader title={preview.title} description={preview.subtitle} />
 
             <div className="grid gap-5 sm:grid-cols-3">
               <Card>
                 <CardHeader>
-                  <CardDescription>{COPY.preview.vehiclesLabel}</CardDescription>
+                  <CardDescription>{preview.vehiclesLabel}</CardDescription>
                   <CardTitle className="text-4xl font-bold text-primary">
                     {vehicles.length}
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground">{COPY.preview.vehiclesHelper}</p>
+                  <p className="text-sm text-muted-foreground">{preview.vehiclesHelper}</p>
                 </CardHeader>
               </Card>
               <Card>
                 <CardHeader>
-                  <CardDescription>{COPY.preview.chargersLabel}</CardDescription>
+                  <CardDescription>{preview.chargersLabel}</CardDescription>
                   <CardTitle className="text-4xl font-bold text-primary">
                     {stations.length}
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground">{COPY.preview.chargersHelper}</p>
+                  <p className="text-sm text-muted-foreground">{preview.chargersHelper}</p>
                 </CardHeader>
               </Card>
               <Card>
                 <CardHeader>
-                  <CardDescription>{COPY.preview.routesLabel}</CardDescription>
+                  <CardDescription>{preview.routesLabel}</CardDescription>
                   <CardTitle className="text-4xl font-bold text-primary">
                     {destinations.length}
                   </CardTitle>
-                  <p className="text-sm text-muted-foreground">{COPY.preview.routesHelper}</p>
+                  <p className="text-sm text-muted-foreground">{preview.routesHelper}</p>
                 </CardHeader>
               </Card>
             </div>
@@ -167,7 +165,7 @@ export default async function HomePage() {
               {/* Sample Vehicles */}
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-foreground">
-                  {COPY.preview.sampleVehiclesTitle}
+                  {preview.sampleVehiclesTitle}
                 </h3>
                 <div className="space-y-3">
                   {sampleVehicles.map((vehicle) => (
@@ -179,11 +177,11 @@ export default async function HomePage() {
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {COPY.vehicleCategories[vehicle.category]} ·{" "}
-                            {vehicle.batteryCapacityKwh} {COPY.preview.batteryUnit}
+                            {vehicle.batteryCapacityKwh} {preview.batteryUnit}
                           </p>
                         </div>
                         <Badge variant="default" className="shrink-0">
-                          {vehicle.realWorldRangeKm} {COPY.preview.realRangeUnit}
+                          {vehicle.realWorldRangeKm} {preview.realRangeUnit}
                         </Badge>
                       </CardContent>
                     </Card>
@@ -195,7 +193,7 @@ export default async function HomePage() {
               {/* Sample Charging Stops */}
               <div className="space-y-4">
                 <h3 className="text-xl font-semibold text-foreground">
-                  {COPY.preview.sampleChargersTitle}
+                  {preview.sampleChargersTitle}
                 </h3>
                 <div className="space-y-3">
                   {sampleStations.map((station) => (
@@ -218,14 +216,11 @@ export default async function HomePage() {
                             variant={station.status === "operational" ? "default" : "accent"}
                             className="shrink-0"
                           >
-                            {station.maxPowerKw} {COPY.preview.powerUnit} ·{" "}
-                            {COPY.status[station.status]}
+                            {station.maxPowerKw} {preview.powerUnit} · {COPY.status[station.status]}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">
-                            {COPY.preview.planBPrefix}
-                          </span>{" "}
+                          <span className="font-medium text-foreground">{preview.planBPrefix}</span>{" "}
                           {station.planBNotes}
                         </p>
                       </CardContent>

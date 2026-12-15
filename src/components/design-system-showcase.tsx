@@ -65,18 +65,18 @@ function ThemeSamplePanel({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-3">
-              <Button type="button">{COPY.designSystem.primaryButton}</Button>
+              <Button type="button">{COPY.buttons.planTrip}</Button>
               <Button type="button" variant="secondary">
-                {COPY.designSystem.secondaryButton}
+                {COPY.buttons.changeVehicle}
               </Button>
               <Button type="button" variant="outline">
-                {COPY.designSystem.outlineButton}
+                {COPY.buttons.viewStops}
               </Button>
               <Button type="button" variant="accent">
-                {COPY.designSystem.accentButton}
+                {COPY.buttons.viewPlanB}
               </Button>
               <Button type="button" disabled>
-                {COPY.designSystem.disabledButton}
+                {COPY.buttons.unavailable}
               </Button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -192,7 +192,7 @@ function ThemeSamplePanel({
               <Dialog>
                 <DialogTrigger asChild>
                   <Button type="button" variant="outline">
-                    {COPY.designSystem.dialogTrigger}
+                    {COPY.buttons.openBackupAdvice}
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -205,7 +205,7 @@ function ThemeSamplePanel({
                   </p>
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button type="button">{COPY.designSystem.dialogConfirm}</Button>
+                      <Button type="button">{COPY.buttons.gotIt}</Button>
                     </DialogClose>
                   </DialogFooter>
                 </DialogContent>
@@ -221,7 +221,7 @@ function ThemeSamplePanel({
                   })
                 }
               >
-                {COPY.designSystem.toastTrigger}
+                {COPY.buttons.showSavedMessage}
               </Button>
             </div>
           </CardContent>
@@ -244,7 +244,7 @@ function ThemeSamplePanel({
           <EmptyState
             title={COPY.designSystem.emptyTitle}
             message={COPY.designSystem.emptyMessage}
-            actionLabel={COPY.designSystem.emptyAction}
+            actionLabel={COPY.buttons.resetSearch}
             onAction={() => setCityQuery("")}
           />
         </CardContent>

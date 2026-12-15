@@ -6,10 +6,14 @@ test.describe("PakEV Trips Phase 1 home skeleton", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1, name: COPY.hero.title })).toBeVisible();
-    await expect(page.getByRole("link", { name: COPY.hero.primaryAction })).toBeVisible();
+    await expect(page.getByRole("link", { name: COPY.buttons.startTripCheck })).toBeVisible();
     await expect(page.getByText(COPY.app.disclaimer).first()).toBeVisible();
-    await expect(page.getByText(COPY.preview.vehiclesLabel)).toBeVisible();
-    await expect(page.getByText(COPY.preview.chargersLabel)).toBeVisible();
+    await expect(
+      page.getByText(COPY.sections.preview.vehiclesLabel, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(COPY.sections.preview.chargersLabel, { exact: true }),
+    ).toBeVisible();
   });
 
   test("toggles dark mode cleanly", async ({ page }) => {
