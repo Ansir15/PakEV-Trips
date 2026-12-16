@@ -27,6 +27,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser. By default,
    npm run db:seed
    ```
 
+   To wipe and re-seed local data cleanly at any time, run:
+
+   ```bash
+   npm run db:reset
+   ```
+
 3. Set `USE_MOCK_DATA=false` in `.env.local` and restart `npm run dev`.
 
 ## Useful scripts

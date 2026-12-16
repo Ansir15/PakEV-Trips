@@ -163,7 +163,7 @@ export const chargingStations = pgTable(
     accessNotes: text("access_notes").notNull(),
     planBNotes: text("plan_b_notes").notNull(),
     amenities: text("amenities").array().notNull(),
-    source: text("source").notNull().default("manual-pakistan"),
+    source: text("source").notNull().default("sample"),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

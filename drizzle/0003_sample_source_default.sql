@@ -1,0 +1,1 @@
+ALTER TABLE "charging_stations" ALTER COLUMN "source" SET DEFAULT 'sample';
