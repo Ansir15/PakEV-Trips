@@ -19,6 +19,10 @@ export const envSchema = z
       z.string().url().default("https://router.project-osrm.org"),
     ),
     ORS_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    GEOCODING_PROVIDER: z.enum(["mock", "nominatim"]).default("mock"),
+    AUTH_PROVIDER: z.enum(["mock", "supabase"]).default("mock"),
+    NEXT_PUBLIC_SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     OPEN_CHARGE_MAP_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     NEXT_PUBLIC_APP_URL: z.preprocess(
       emptyToUndefined,
@@ -42,6 +46,17 @@ export const envSchema = z
         code: "custom",
         path: ["ORS_API_KEY"],
         message: "ORS_API_KEY is required when ROUTING_PROVIDER is set to ors.",
+      });
+    }
+    if (
+      data.AUTH_PROVIDER === "supabase" &&
+      (!data.NEXT_PUBLIC_SUPABASE_URL || !data.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["NEXT_PUBLIC_SUPABASE_URL"],
+        message:
+          "NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are required when AUTH_PROVIDER is supabase.",
       });
     }
   });

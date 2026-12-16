@@ -29,8 +29,27 @@ export type VerifiedLevel = "unverified" | "community" | "partner" | "field_chec
 export type DestinationCategory = "city" | "mountain" | "motorway_hub";
 export type RoadConditionStatus = "open" | "restricted" | "closed";
 
+export interface EvBrand {
+  id: string;
+  slug: string;
+  name: string;
+  country: string;
+  logoUrl: string | null;
+  popularInPakistan: boolean;
+}
+
+export interface EvModel {
+  id: string;
+  brandId: string;
+  slug: string;
+  name: string;
+  vehicleType: VehicleType;
+  imageUrl: string | null;
+}
+
 export interface Vehicle {
   id: string;
+  slug: string;
   brandId: string;
   modelId: string;
   make: string;
@@ -126,7 +145,10 @@ export interface RoadStatus {
 }
 
 export interface CatalogAdapter {
+  listBrands(): Promise<EvBrand[]>;
+  listModels(brandId?: string): Promise<EvModel[]>;
   listVehicles(): Promise<Vehicle[]>;
+  getVehicleBySlug(slug: string): Promise<Vehicle | null>;
   listChargingStations(): Promise<ChargingStation[]>;
   listDestinations(): Promise<Destination[]>;
   getDestinationBySlug(slug: string): Promise<Destination | null>;
@@ -135,6 +157,15 @@ export interface CatalogAdapter {
 }
 
 export class MockCatalogAdapter implements CatalogAdapter {
+  async listBrands(): Promise<EvBrand[]> {
+    return EV_BRAND_SEEDS.map((b) => ({ ...b }));
+  }
+
+  async listModels(brandId?: string): Promise<EvModel[]> {
+    const filtered = brandId ? EV_MODEL_SEEDS.filter((m) => m.brandId === brandId) : EV_MODEL_SEEDS;
+    return filtered.map((m) => ({ ...m }));
+  }
+
   async listVehicles(): Promise<Vehicle[]> {
     const brandMap = new Map(EV_BRAND_SEEDS.map((b) => [b.id, b]));
     const modelMap = new Map(EV_MODEL_SEEDS.map((m) => [m.id, m]));
@@ -144,6 +175,7 @@ export class MockCatalogAdapter implements CatalogAdapter {
       const brand = model ? brandMap.get(model.brandId) : undefined;
       return {
         id: variant.id,
+        slug: variant.slug,
         brandId: brand?.id ?? "",
         modelId: variant.modelId,
         make: brand?.name ?? "",
@@ -169,6 +201,11 @@ export class MockCatalogAdapter implements CatalogAdapter {
         notes: variant.notes,
       };
     });
+  }
+
+  async getVehicleBySlug(slug: string): Promise<Vehicle | null> {
+    const vehicles = await this.listVehicles();
+    return vehicles.find((v) => v.slug === slug || v.id === slug) ?? null;
   }
 
   async listChargingStations(): Promise<ChargingStation[]> {
@@ -201,6 +238,39 @@ export class MockCatalogAdapter implements CatalogAdapter {
 }
 
 export class PostgresCatalogAdapter implements CatalogAdapter {
+  async listBrands(): Promise<EvBrand[]> {
+    const db = getDb();
+    const rows = await db.select().from(evBrands).orderBy(asc(evBrands.name));
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      country: row.country,
+      logoUrl: row.logoUrl,
+      popularInPakistan: row.popularInPakistan,
+    }));
+  }
+
+  async listModels(brandId?: string): Promise<EvModel[]> {
+    const db = getDb();
+    const rows = brandId
+      ? await db
+          .select()
+          .from(evModels)
+          .where(eq(evModels.brandId, brandId))
+          .orderBy(asc(evModels.name))
+      : await db.select().from(evModels).orderBy(asc(evModels.name));
+
+    return rows.map((row) => ({
+      id: row.id,
+      brandId: row.brandId,
+      slug: row.slug,
+      name: row.name,
+      vehicleType: row.vehicleType,
+      imageUrl: row.imageUrl,
+    }));
+  }
+
   async listVehicles(): Promise<Vehicle[]> {
     const db = getDb();
     const rows = await db
@@ -216,6 +286,7 @@ export class PostgresCatalogAdapter implements CatalogAdapter {
 
     return rows.map(({ variant, model, brand }) => ({
       id: variant.id,
+      slug: variant.slug,
       brandId: brand.id,
       modelId: model.id,
       make: brand.name,
@@ -240,6 +311,54 @@ export class PostgresCatalogAdapter implements CatalogAdapter {
       yearTo: variant.yearTo,
       notes: variant.notes,
     }));
+  }
+
+  async getVehicleBySlug(slug: string): Promise<Vehicle | null> {
+    const db = getDb();
+    const rows = await db
+      .select({
+        variant: evVariants,
+        model: evModels,
+        brand: evBrands,
+      })
+      .from(evVariants)
+      .innerJoin(evModels, eq(evVariants.modelId, evModels.id))
+      .innerJoin(evBrands, eq(evModels.brandId, evBrands.id))
+      .where(eq(evVariants.slug, slug))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row) {
+      return null;
+    }
+
+    return {
+      id: row.variant.id,
+      slug: row.variant.slug,
+      brandId: row.brand.id,
+      modelId: row.model.id,
+      make: row.brand.name,
+      model: row.model.name,
+      variant: row.variant.name,
+      vehicleType: row.variant.vehicleType,
+      batteryKwhUsable: row.variant.batteryKwhUsable,
+      officialRangeKm: row.variant.officialRangeKm,
+      realWorldRangeKm: row.variant.realWorldRangeKm,
+      consumptionWhPerKm: row.variant.consumptionWhPerKm,
+      weightKg: row.variant.weightKg,
+      dragCoefficient: row.variant.dragCoefficient,
+      frontalAreaM2: row.variant.frontalAreaM2,
+      maxDcKw: row.variant.maxDcKw,
+      maxAcKw: row.variant.maxAcKw,
+      connectorTypes: row.variant.connectorTypes,
+      drivetrain: row.variant.drivetrain,
+      regenEfficiency: row.variant.regenEfficiency,
+      hasHeatPump: row.variant.hasHeatPump,
+      imageUrl: row.variant.imageUrl,
+      yearFrom: row.variant.yearFrom,
+      yearTo: row.variant.yearTo,
+      notes: row.variant.notes,
+    };
   }
 
   async listChargingStations(): Promise<ChargingStation[]> {
