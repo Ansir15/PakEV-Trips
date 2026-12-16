@@ -129,6 +129,7 @@ export interface CatalogAdapter {
   listVehicles(): Promise<Vehicle[]>;
   listChargingStations(): Promise<ChargingStation[]>;
   listDestinations(): Promise<Destination[]>;
+  getDestinationBySlug(slug: string): Promise<Destination | null>;
   listHotels(): Promise<Hotel[]>;
   listRoadStatuses(): Promise<RoadStatus[]>;
 }
@@ -183,6 +184,11 @@ export class MockCatalogAdapter implements CatalogAdapter {
 
   async listDestinations(): Promise<Destination[]> {
     return DESTINATION_SEEDS.map((d) => ({ ...d, gallery: [...d.gallery] }));
+  }
+
+  async getDestinationBySlug(slug: string): Promise<Destination | null> {
+    const match = DESTINATION_SEEDS.find((d) => d.slug === slug);
+    return match ? { ...match, gallery: [...match.gallery] } : null;
   }
 
   async listHotels(): Promise<Hotel[]> {
@@ -290,6 +296,31 @@ export class PostgresCatalogAdapter implements CatalogAdapter {
       coverImage: row.coverImage,
       gallery: row.gallery,
     }));
+  }
+
+  async getDestinationBySlug(slug: string): Promise<Destination | null> {
+    const db = getDb();
+    const rows = await db.select().from(destinations).where(eq(destinations.slug, slug)).limit(1);
+    const row = rows[0];
+    if (!row) {
+      return null;
+    }
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      region: row.region,
+      category: row.category,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      altitudeM: row.altitudeM,
+      typicalLowTempC: row.typicalLowTempC,
+      description: row.description,
+      evFriendlyScore: row.evFriendlyScore,
+      bestSeason: row.bestSeason,
+      coverImage: row.coverImage,
+      gallery: row.gallery,
+    };
   }
 
   async listHotels(): Promise<Hotel[]> {

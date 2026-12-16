@@ -136,5 +136,10 @@ describe("Pakistan EV seed data", () => {
     expect(destinations).toHaveLength(DESTINATION_SEEDS.length);
     expect(hotels).toHaveLength(HOTEL_SEEDS.length);
     expect(roadStatuses).toHaveLength(ROAD_STATUS_SEEDS.length);
+
+    const murree = await adapter.getDestinationBySlug("murree");
+    expect(murree?.name).toBe("Murree");
+    expect(murree?.altitudeM).toBe(2291);
+    expect(await adapter.getDestinationBySlug("does-not-exist")).toBeNull();
   });
 });
