@@ -10,6 +10,9 @@ export const COPY = {
     skipToContent: "Skip to main content",
     homeLabel: "PakEV Trips home",
     primaryNavLabel: "Main menu",
+    mobileMenuLabel: "Mobile menu",
+    openMenuLabel: "Open menu",
+    closeMenuLabel: "Close menu",
     howItWorks: "How it works",
     features: "Features",
     destinations: "Destinations",
@@ -37,6 +40,8 @@ export const COPY = {
   buttons: {
     startTripCheck: "Plan my trip",
     planTrip: "Plan my trip",
+    backToHome: "Back to home",
+    back: "Back",
     changeVehicle: "Change vehicle",
     viewStops: "See charging stops",
     viewPlanB: "See Plan B",
@@ -175,6 +180,21 @@ export const COPY = {
   errors: {
     genericTitle: "Something went wrong",
     genericMessage: "We could not load this right now. Please try again.",
+  },
+  planPlaceholder: {
+    badge: "Coming next",
+    title: "Trip planner is coming soon",
+    subtitle:
+      "We are finishing real range math, charging stops, and backup Plan B advice for roads across Pakistan.",
+  },
+  destinationDetail: {
+    regionLabel: "Region",
+    altitudeLabel: "Altitude",
+    bestSeasonLabel: "Best season",
+    winterLowLabel: "Winter low",
+    evScoreLabel: "EV readiness",
+    scoreOutOfHundred: "/ 100",
+    viewHint: "See details",
   },
   designSystem: {
     title: "PakEV Trips Design System",

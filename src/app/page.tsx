@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
@@ -73,10 +74,10 @@ export default async function HomePage() {
 
               <div className="flex flex-col items-start gap-3 pt-1 sm:flex-row sm:items-center">
                 <Button asChild size="lg">
-                  <a href="#destinations">
+                  <Link href="/plan">
                     <span>{COPY.buttons.planTrip}</span>
                     <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </Button>
                 <p className="text-sm text-muted-foreground">{COPY.hero.secondaryNote}</p>
               </div>
@@ -114,7 +115,10 @@ export default async function HomePage() {
         </section>
 
         {/* How it works (3 steps) */}
-        <section id="how-it-works" className="border-t border-border bg-card/50 py-14 sm:py-16">
+        <section
+          id="how-it-works"
+          className="scroll-mt-24 border-t border-border bg-card/50 py-14 sm:py-16"
+        >
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
             <SectionHeader title={howItWorks.title} description={howItWorks.subtitle} />
             <div className="grid gap-5 md:grid-cols-3">
@@ -136,7 +140,7 @@ export default async function HomePage() {
         </section>
 
         {/* Key features (6 small cards) */}
-        <section id="features" className="border-t border-border py-14 sm:py-16">
+        <section id="features" className="scroll-mt-24 border-t border-border py-14 sm:py-16">
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
             <SectionHeader title={features.title} description={features.subtitle} />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +176,10 @@ export default async function HomePage() {
         </section>
 
         {/* Popular EV-friendly destinations (preview) */}
-        <section id="destinations" className="border-t border-border bg-card/50 py-14 sm:py-16">
+        <section
+          id="destinations"
+          className="scroll-mt-24 border-t border-border bg-card/50 py-14 sm:py-16"
+        >
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <SectionHeader
@@ -201,47 +208,61 @@ export default async function HomePage() {
                     : destinationsCopy.chargerPlural;
 
                 return (
-                  <Card key={destination.id} className="flex h-full flex-col justify-between">
-                    <CardHeader className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant={destination.category === "mountain" ? "accent" : "default"}>
-                          {destinationsCopy.categories[destination.category]}
-                        </Badge>
-                        <span className="text-sm text-muted-foreground">
-                          {destination.altitudeM} {destinationsCopy.elevationUnit}
-                        </span>
-                      </div>
-                      <CardTitle className="flex items-center gap-2 pt-1">
-                        <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>{destination.name}</span>
-                      </CardTitle>
-                      <CardDescription className="text-sm">
-                        {destination.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-foreground">
-                          {hasChargers
-                            ? `${destination.nearbyChargerCount} ${chargerUnit}`
-                            : destinationsCopy.noChargerLabel}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 text-muted-foreground">
-                        <span>
-                          {destinationsCopy.winterLowPrefix}: {destination.typicalLowTempC}
-                          {destinationsCopy.tempUnit}
-                        </span>
-                        {hasChargers ? (
-                          <span className="font-medium text-primary">
-                            {destination.hasFastChargerNearby
-                              ? destinationsCopy.fastBadge
-                              : destinationsCopy.slowBadge}
+                  <Link
+                    key={destination.id}
+                    href={`/destinations/${destination.slug}`}
+                    className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    <Card className="flex h-full flex-col justify-between transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
+                      <CardHeader className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge
+                            variant={destination.category === "mountain" ? "accent" : "default"}
+                          >
+                            {destinationsCopy.categories[destination.category]}
+                          </Badge>
+                          <span className="text-sm text-muted-foreground">
+                            {destination.altitudeM} {destinationsCopy.elevationUnit}
                           </span>
-                        ) : null}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        </div>
+                        <CardTitle className="flex items-center justify-between gap-2 pt-1">
+                          <span className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                            <span>{destination.name}</span>
+                          </span>
+                          <ArrowRight
+                            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                            aria-hidden="true"
+                          />
+                        </CardTitle>
+                        <CardDescription className="text-sm">
+                          {destination.description}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-foreground">
+                            {hasChargers
+                              ? `${destination.nearbyChargerCount} ${chargerUnit}`
+                              : destinationsCopy.noChargerLabel}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                          <span>
+                            {destinationsCopy.winterLowPrefix}: {destination.typicalLowTempC}
+                            {destinationsCopy.tempUnit}
+                          </span>
+                          {hasChargers ? (
+                            <span className="font-medium text-primary">
+                              {destination.hasFastChargerNearby
+                                ? destinationsCopy.fastBadge
+                                : destinationsCopy.slowBadge}
+                            </span>
+                          ) : null}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
                 );
               })}
             </div>
@@ -266,10 +287,10 @@ export default async function HomePage() {
                   </p>
                 </div>
                 <Button asChild size="lg" className="shrink-0">
-                  <a href="#how-it-works">
+                  <Link href="/plan">
                     <span>{COPY.buttons.planTrip}</span>
                     <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                  </a>
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
