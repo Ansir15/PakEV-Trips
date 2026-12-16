@@ -63,13 +63,10 @@ test.describe("PakEV Trips Phase 1 landing page", () => {
     }
 
     await page.getByRole("link", { name: COPY.buttons.planTrip }).first().click();
-    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page).toHaveURL(/\/plan/);
     await expect(
-      page.getByRole("heading", { level: 1, name: COPY.planPlaceholder.title }),
+      page.getByRole("heading", { level: 1, name: COPY.tripForm.pageTitle }),
     ).toBeVisible();
-
-    await page.getByRole("link", { name: COPY.buttons.backToHome }).click();
-    await expect(page).toHaveURL(/\/$/);
   });
 
   test("navigates to destination detail page and back", async ({ page }) => {
