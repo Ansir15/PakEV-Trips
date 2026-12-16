@@ -10,6 +10,7 @@ const badgeVariants = cva(
         default: "bg-secondary text-secondary-foreground",
         primary: "bg-primary text-primary-foreground",
         accent: "bg-accent-soft text-accent-soft-foreground",
+        danger: "bg-red-100 text-red-900 dark:bg-red-950/70 dark:text-red-200",
         outline: "border border-border bg-card text-foreground",
       },
     },
