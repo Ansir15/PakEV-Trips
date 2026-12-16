@@ -1,4 +1,13 @@
-import { AlertTriangle, ArrowRight, BatteryCharging, MapPin, ShieldCheck, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BatteryCharging,
+  CloudSun,
+  MapPin,
+  ShieldCheck,
+  Smartphone,
+  Zap,
+} from "lucide-react";
 import { BatteryGauge } from "@/components/battery-gauge";
 import { FadeIn } from "@/components/fade-in";
 import { Footer } from "@/components/footer";
@@ -8,15 +17,26 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { COPY } from "@/content/copy";
-import { formatVehicleDisplayName } from "@/features/vehicles/queries";
+import { summarizeDestinationsWithChargers } from "@/features/chargers/queries";
 import { getCatalogAdapter } from "@/server/adapters/catalog";
 
-const HIGHLIGHT_ICONS = {
+const FEATURE_ICONS = {
   "real-range": BatteryCharging,
   "charging-stops": Zap,
   "danger-zones": AlertTriangle,
   "plan-b": ShieldCheck,
+  "hills-weather": CloudSun,
+  "mobile-offline": Smartphone,
 } as const;
+
+const FEATURED_DESTINATION_IDS = new Set([
+  "lahore",
+  "islamabad",
+  "murree",
+  "naran",
+  "hunza",
+  "karachi",
+]);
 
 export default async function HomePage() {
   const catalog = getCatalogAdapter();
@@ -26,9 +46,13 @@ export default async function HomePage() {
     catalog.listDestinations(),
   ]);
 
-  const sampleVehicles = vehicles.slice(0, 4);
-  const sampleStations = stations.slice(0, 4);
-  const { highlights, preview } = COPY.sections;
+  const enrichedDestinations = summarizeDestinationsWithChargers(destinations, stations);
+  const featuredDestinations = enrichedDestinations.filter((destination) =>
+    FEATURED_DESTINATION_IDS.has(destination.id),
+  );
+
+  const { howItWorks, features, destinations: destinationsCopy, finalCta } = COPY.sections;
+  const { sampleCard } = COPY.hero;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -36,87 +60,108 @@ export default async function HomePage() {
 
       <main id="main-content" className="flex-1">
         {/* Hero */}
-        <section className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-          <FadeIn>
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-6 lg:col-span-7">
-                <Badge variant="accent">{COPY.hero.eyebrow}</Badge>
-                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl sm:leading-tight">
-                  {COPY.hero.title}
-                </h1>
-                <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                  {COPY.hero.subtitle}
-                </p>
+        <section className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-20">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-6 lg:col-span-7">
+              <Badge variant="accent">{COPY.hero.eyebrow}</Badge>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl sm:leading-tight">
+                {COPY.hero.title}
+              </h1>
+              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                {COPY.hero.subtitle}
+              </p>
 
-                <div className="flex flex-col items-start gap-3 pt-1 sm:flex-row sm:items-center">
-                  <Button asChild size="lg">
-                    <a href="#database-preview">
-                      <span>{COPY.buttons.startTripCheck}</span>
-                      <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                    </a>
-                  </Button>
-                  <p className="text-sm text-muted-foreground">{COPY.hero.secondaryNote}</p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <Card className="border-border/80 bg-card shadow-md">
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="default">{preview.estimateBadge}</Badge>
-                      <span className="text-sm font-medium text-muted-foreground">
-                        {sampleVehicles[0]?.make} {sampleVehicles[0]?.model}
-                      </span>
-                    </div>
-                    <CardTitle className="pt-2 text-2xl">
-                      {sampleVehicles[0]?.realWorldRangeKm} {preview.realRangeUnit}
-                    </CardTitle>
-                    <CardDescription>{COPY.app.disclaimer}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <BatteryGauge
-                      chargePercent={85}
-                      healthPercent={96}
-                      label={`${sampleVehicles[0]?.batteryCapacityKwh ?? 60.5} ${preview.batteryUnit}`}
-                    />
-                    <div className="rounded-xl bg-muted/70 p-4 text-sm text-muted-foreground">
-                      <p className="font-semibold text-foreground">
-                        {preview.comingSoonBannerTitle}
-                      </p>
-                      <p className="mt-1 leading-relaxed">{preview.comingSoonBannerText}</p>
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="flex flex-col items-start gap-3 pt-1 sm:flex-row sm:items-center">
+                <Button asChild size="lg">
+                  <a href="#destinations">
+                    <span>{COPY.buttons.planTrip}</span>
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                </Button>
+                <p className="text-sm text-muted-foreground">{COPY.hero.secondaryNote}</p>
               </div>
             </div>
-          </FadeIn>
+
+            <div className="lg:col-span-5">
+              <Card className="border-border bg-card shadow-md">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="primary">{sampleCard.badge}</Badge>
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {sampleCard.vehicleLine}
+                    </span>
+                  </div>
+                  <CardTitle as="h2" className="text-2xl leading-snug">
+                    {sampleCard.resultHeadline}
+                  </CardTitle>
+                  <CardDescription>{sampleCard.stopsLine}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <BatteryGauge
+                    chargePercent={34}
+                    healthPercent={96}
+                    label={sampleCard.chargeLabel}
+                    healthLabel={sampleCard.healthLabel}
+                  />
+                  <div className="rounded-xl bg-accent-soft/60 px-4 py-3 text-sm text-accent-soft-foreground">
+                    {sampleCard.planBHint}
+                  </div>
+                  <p className="text-sm font-medium text-muted-foreground">{COPY.app.disclaimer}</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </section>
 
-        {/* Value highlights */}
-        <section className="border-t border-border bg-card/50 py-12 sm:py-16">
-          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-            <SectionHeader title={highlights.title} />
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {highlights.items.map((item, idx) => {
+        {/* How it works (3 steps) */}
+        <section id="how-it-works" className="border-t border-border bg-card/50 py-14 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
+            <SectionHeader title={howItWorks.title} description={howItWorks.subtitle} />
+            <div className="grid gap-5 md:grid-cols-3">
+              {howItWorks.steps.map((item, idx) => (
+                <FadeIn key={item.step} delay={idx * 0.05}>
+                  <Card className="h-full">
+                    <CardHeader className="space-y-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
+                        {item.step}
+                      </span>
+                      <CardTitle>{item.title}</CardTitle>
+                      <CardDescription>{item.description}</CardDescription>
+                    </CardHeader>
+                  </Card>
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Key features (6 small cards) */}
+        <section id="features" className="border-t border-border py-14 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
+            <SectionHeader title={features.title} description={features.subtitle} />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {features.items.map((item, idx) => {
                 const Icon =
-                  HIGHLIGHT_ICONS[item.id as keyof typeof HIGHLIGHT_ICONS] ?? BatteryCharging;
-                const isDanger = item.id === "danger-zones";
+                  FEATURE_ICONS[item.id as keyof typeof FEATURE_ICONS] ?? BatteryCharging;
+                const isWarning = item.id === "danger-zones";
 
                 return (
-                  <FadeIn key={item.id} delay={idx * 0.05}>
+                  <FadeIn key={item.id} delay={idx * 0.04}>
                     <Card className="h-full">
-                      <CardHeader>
+                      <CardHeader className="space-y-2.5">
                         <div
-                          className={`mb-2 flex h-11 w-11 items-center justify-center rounded-xl ${
-                            isDanger
+                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                            isWarning
                               ? "bg-accent-soft text-accent-soft-foreground"
                               : "bg-secondary text-primary"
                           }`}
                         >
                           <Icon className="h-5 w-5" aria-hidden="true" />
                         </div>
-                        <CardTitle>{item.title}</CardTitle>
-                        <CardDescription>{item.description}</CardDescription>
+                        <CardTitle className="text-lg">{item.title}</CardTitle>
+                        <CardDescription className="text-sm sm:text-base">
+                          {item.description}
+                        </CardDescription>
                       </CardHeader>
                     </Card>
                   </FadeIn>
@@ -126,109 +171,106 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Database & Seed Preview */}
-        <section id="database-preview" className="border-t border-border py-12 sm:py-16">
-          <div className="mx-auto w-full max-w-5xl space-y-10 px-4 sm:px-6">
-            <SectionHeader title={preview.title} description={preview.subtitle} />
-
-            <div className="grid gap-5 sm:grid-cols-3">
-              <Card>
-                <CardHeader>
-                  <CardDescription>{preview.vehiclesLabel}</CardDescription>
-                  <CardTitle className="text-4xl font-bold text-primary">
-                    {vehicles.length}
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">{preview.vehiclesHelper}</p>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardDescription>{preview.chargersLabel}</CardDescription>
-                  <CardTitle className="text-4xl font-bold text-primary">
-                    {stations.length}
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">{preview.chargersHelper}</p>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardDescription>{preview.routesLabel}</CardDescription>
-                  <CardTitle className="text-4xl font-bold text-primary">
-                    {destinations.length}
-                  </CardTitle>
-                  <p className="text-sm text-muted-foreground">{preview.routesHelper}</p>
-                </CardHeader>
-              </Card>
+        {/* Popular EV-friendly destinations (preview) */}
+        <section id="destinations" className="border-t border-border bg-card/50 py-14 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeader
+                title={destinationsCopy.title}
+                description={destinationsCopy.subtitle}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="default">
+                  {vehicles.length} {destinationsCopy.vehiclesReadyLabel}
+                </Badge>
+                <Badge variant="default">
+                  {stations.length} {destinationsCopy.chargersMappedLabel}
+                </Badge>
+                <Badge variant="default">
+                  {destinations.length} {destinationsCopy.destinationsLoadedLabel}
+                </Badge>
+              </div>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Sample Vehicles */}
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-foreground">
-                  {preview.sampleVehiclesTitle}
-                </h3>
-                <div className="space-y-3">
-                  {sampleVehicles.map((vehicle) => (
-                    <Card key={vehicle.id}>
-                      <CardContent className="flex items-center justify-between gap-4 p-5">
-                        <div className="space-y-1">
-                          <p className="font-semibold text-foreground">
-                            {formatVehicleDisplayName(vehicle)}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {COPY.vehicleCategories[vehicle.category]} ·{" "}
-                            {vehicle.batteryCapacityKwh} {preview.batteryUnit}
-                          </p>
-                        </div>
-                        <Badge variant="default" className="shrink-0">
-                          {vehicle.realWorldRangeKm} {preview.realRangeUnit}
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredDestinations.map((destination) => {
+                const hasChargers = destination.nearbyChargerCount > 0;
+                const chargerUnit =
+                  destination.nearbyChargerCount === 1
+                    ? destinationsCopy.chargerSingular
+                    : destinationsCopy.chargerPlural;
+
+                return (
+                  <Card key={destination.id} className="flex h-full flex-col justify-between">
+                    <CardHeader className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant={destination.category === "mountain" ? "accent" : "default"}>
+                          {destinationsCopy.categories[destination.category]}
                         </Badge>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-                <p className="text-sm font-medium text-muted-foreground">{COPY.app.disclaimer}</p>
-              </div>
-
-              {/* Sample Charging Stops */}
-              <div className="space-y-4">
-                <h3 className="text-xl font-semibold text-foreground">
-                  {preview.sampleChargersTitle}
-                </h3>
-                <div className="space-y-3">
-                  {sampleStations.map((station) => (
-                    <Card key={station.id}>
-                      <CardContent className="space-y-2 p-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2">
-                            <MapPin
-                              className="mt-1 h-4 w-4 shrink-0 text-primary"
-                              aria-hidden="true"
-                            />
-                            <div>
-                              <p className="font-semibold text-foreground">{station.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {station.city} · {station.corridor}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            variant={station.status === "operational" ? "default" : "accent"}
-                            className="shrink-0"
-                          >
-                            {station.maxPowerKw} {preview.powerUnit} · {COPY.status[station.status]}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">{preview.planBPrefix}</span>{" "}
-                          {station.planBNotes}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
+                        <span className="text-sm text-muted-foreground">
+                          {destination.elevationMeters} {destinationsCopy.elevationUnit}
+                        </span>
+                      </div>
+                      <CardTitle className="flex items-center gap-2 pt-1">
+                        <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{destination.name}</span>
+                      </CardTitle>
+                      <CardDescription className="text-sm">{destination.notes}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">
+                          {hasChargers
+                            ? `${destination.nearbyChargerCount} ${chargerUnit}`
+                            : destinationsCopy.noChargerLabel}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                        <span>
+                          {destinationsCopy.winterLowPrefix}: {destination.typicalLowTempC}
+                          {destinationsCopy.tempUnit}
+                        </span>
+                        {hasChargers ? (
+                          <span className="font-medium text-primary">
+                            {destination.hasFastChargerNearby
+                              ? destinationsCopy.fastBadge
+                              : destinationsCopy.slowBadge}
+                          </span>
+                        ) : null}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
+            <p className="text-sm font-medium text-muted-foreground">{COPY.app.disclaimer}</p>
+          </div>
+        </section>
+
+        {/* Final call-to-action */}
+        <section className="border-t border-border py-14 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+            <Card className="border-primary/20 bg-secondary/40 shadow-sm">
+              <CardContent className="flex flex-col items-start justify-between gap-6 p-7 sm:p-10 lg:flex-row lg:items-center">
+                <div className="max-w-2xl space-y-2">
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    {finalCta.title}
+                  </h2>
+                  <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+                    {finalCta.subtitle}
+                  </p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {finalCta.note} · {COPY.app.disclaimer}
+                  </p>
+                </div>
+                <Button asChild size="lg" className="shrink-0">
+                  <a href="#how-it-works">
+                    <span>{COPY.buttons.planTrip}</span>
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </section>
       </main>

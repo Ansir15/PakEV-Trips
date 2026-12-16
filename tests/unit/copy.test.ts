@@ -19,6 +19,11 @@ describe("COPY content rules", () => {
     expect(COPY.nav).toBeDefined();
     expect(COPY.hero).toBeDefined();
     expect(COPY.sections).toBeDefined();
+    expect(COPY.sections.howItWorks.steps).toHaveLength(3);
+    expect(COPY.sections.features.items).toHaveLength(6);
+    expect(COPY.hero.sampleCard.resultHeadline).toBe(
+      "Lahore to Naran: 3 charging stops, about 5h 40m",
+    );
     expect(COPY.footer).toBeDefined();
     expect(COPY.buttons).toBeDefined();
   });

@@ -9,20 +9,33 @@ export const COPY = {
   nav: {
     skipToContent: "Skip to main content",
     homeLabel: "PakEV Trips home",
+    primaryNavLabel: "Main menu",
+    howItWorks: "How it works",
+    features: "Features",
+    destinations: "Destinations",
     themeToggleLabel: "Switch light or dark look",
     themeLight: "Light mode",
     themeDark: "Dark mode",
-    offlineReadyBadge: "Built-in Pakistan data ready",
+    offlineReadyBadge: "Works offline in Pakistan",
   },
   hero: {
     eyebrow: "Built for Pakistan roads",
     title: "Plan your trip. Know where to charge.",
     subtitle:
-      "Pick your EV, enter your battery charge, and see how far you can really go — from Lahore to Karachi or up to Murree, Naran, and Hunza.",
-    secondaryNote: "No sign-up needed. Works well on phones and slow internet.",
+      "See your real EV range, charging stops, and danger spots across Pakistan before you drive.",
+    secondaryNote: "Free to use. Built for phones and weak internet.",
+    sampleCard: {
+      badge: "Sample trip result",
+      resultHeadline: "Lahore to Naran: 3 charging stops, about 5h 40m",
+      stopsLine: "Stops: Bhera (M-2) · Islamabad · Mansehra",
+      vehicleLine: "BYD Atto 3 · Leave at 90% charge",
+      chargeLabel: "Arrival battery",
+      healthLabel: "Battery health",
+      planBHint: "Tip: Carry a 16A wall cable for mountain guest houses.",
+    },
   },
   buttons: {
-    startTripCheck: "Check my trip",
+    startTripCheck: "Plan my trip",
     planTrip: "Plan my trip",
     changeVehicle: "Change vehicle",
     viewStops: "See charging stops",
@@ -36,53 +49,97 @@ export const COPY = {
     showSavedMessage: "Show saved message",
   },
   sections: {
-    highlights: {
-      title: "What you get on every trip",
+    howItWorks: {
+      title: "How it works",
+      subtitle: "Three simple steps before you start driving.",
+      steps: [
+        {
+          step: "1",
+          title: "Pick your EV and battery",
+          description:
+            "Choose your car, e-bike, or EV rickshaw and enter your battery charge and health.",
+        },
+        {
+          step: "2",
+          title: "Pick start and destination",
+          description:
+            "Enter a city, mountain spot, or family home anywhere from Karachi to Hunza.",
+        },
+        {
+          step: "3",
+          title: "See stops and Plan B",
+          description:
+            "Check your real driving range, where to charge, danger warnings, and backup spots.",
+        },
+      ],
+    },
+    features: {
+      title: "Everything you need for worry-free EV travel",
+      subtitle: "Simple tools made for Pakistani highways, city traffic, and mountain climbs.",
       items: [
         {
           id: "real-range",
-          title: "Real range, not brochure numbers",
+          title: "Real range, not brochure claims",
           description:
-            "We adjust your distance for battery health, hills, AC or heater use, and outside weather.",
+            "Adjusts distance for battery health, highway speed, and everyday Pakistan driving.",
         },
         {
           id: "charging-stops",
           title: "Clear charging stops",
-          description: "See where you can plug in along motorways, big cities, and northern roads.",
+          description:
+            "Find working fast and slow plugs on motorways, major cities, and northern highways.",
         },
         {
           id: "danger-zones",
           title: "Early danger warnings",
           description:
-            "Spot long stretches with no chargers, steep climbs, and cold weather before you leave.",
+            "Spot long gaps with no chargers, steep climbs, and cold weather before you leave.",
         },
         {
           id: "plan-b",
-          title: "Simple Plan B if power runs low",
-          description: "Get backup options like slow wall plugs, nearby towns, and help numbers.",
+          title: "Practical Plan B backups",
+          description: "Get backup choices like hotel wall plugs, nearby towns, and recovery help.",
+        },
+        {
+          id: "hills-weather",
+          title: "Hill and weather checks",
+          description:
+            "Accounts for mountain climbs to Murree or Naran, summer AC, and winter heating.",
+        },
+        {
+          id: "mobile-offline",
+          title: "Fast on weak mobile internet",
+          description:
+            "Light pages and built-in Pakistan data work smoothly even when signal drops.",
         },
       ],
     },
-    preview: {
-      title: "Ready in our Pakistan database",
+    destinations: {
+      title: "Popular EV-friendly destinations",
       subtitle:
-        "All vehicles, charging stops, and popular places are loaded. Maps and range math come next.",
-      vehiclesLabel: "EVs ready",
-      vehiclesHelper: "Cars, SUVs, e-bikes, and EV rickshaws driven in Pakistan.",
-      chargersLabel: "Charging stops",
-      chargersHelper: "On M-2 Motorway, in major cities, and on northern routes.",
-      routesLabel: "Popular places",
-      routesHelper: "Cities, motorway hubs, and mountain towns.",
-      sampleVehiclesTitle: "Vehicles you can pick",
-      sampleChargersTitle: "Charging stops in Pakistan",
-      batteryUnit: "kWh battery",
-      realRangeUnit: "km real range",
-      powerUnit: "kW",
-      planBPrefix: "Plan B:",
-      estimateBadge: "Sample estimate",
-      comingSoonBannerTitle: "Trip planner opens in the next step",
-      comingSoonBannerText:
-        "Right now, our vehicle list, charging stops, and simple screens are ready and tested.",
+        "Preview Pakistani cities and mountain stops loaded in our database. Full trip routes open next.",
+      vehiclesReadyLabel: "EVs ready",
+      chargersMappedLabel: "Charging stops",
+      destinationsLoadedLabel: "Destinations",
+      elevationUnit: "m high",
+      winterLowPrefix: "Winter low",
+      tempUnit: "°C",
+      chargerSingular: "charging stop nearby",
+      chargerPlural: "charging stops nearby",
+      noChargerLabel: "Charge at Mansehra or Abbottabad before climbing",
+      fastBadge: "Fast stop",
+      slowBadge: "Slow / wall plug",
+      categories: {
+        city: "City",
+        mountain: "Mountain",
+        motorway_hub: "Motorway",
+      },
+    },
+    finalCta: {
+      title: "Ready to see how far your EV can really go?",
+      subtitle:
+        "All Pakistani vehicles, charging stops, and destination data are ready. Interactive trip routing arrives in Phase 2.",
+      note: "Simple English, big buttons, and honest range numbers.",
     },
   },
   batteryGauge: {
