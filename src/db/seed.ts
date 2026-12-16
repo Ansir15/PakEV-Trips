@@ -1,47 +1,107 @@
 import { sql } from "drizzle-orm";
 import { closeDb, getDb, getPool } from "./index";
-import { chargingStations, destinations, vehicles } from "./schema";
+import {
+  chargingStations,
+  destinations,
+  evBrands,
+  evModels,
+  evVariants,
+  hotels,
+  roadStatus,
+} from "./schema";
 import {
   toChargingStationInsertRows,
   toDestinationInsertRows,
-  toVehicleInsertRows,
+  toEvBrandInsertRows,
+  toEvModelInsertRows,
+  toEvVariantInsertRows,
+  toHotelInsertRows,
+  toRoadStatusInsertRows,
 } from "./seed-data";
 
 export async function seedDatabase(): Promise<{
-  vehiclesCount: number;
+  brandsCount: number;
+  modelsCount: number;
+  variantsCount: number;
   stationsCount: number;
   destinationsCount: number;
+  hotelsCount: number;
+  roadStatusCount: number;
 }> {
   const pool = getPool();
   await pool.query("CREATE EXTENSION IF NOT EXISTS postgis;");
 
   const db = getDb();
 
-  const vehicleRows = toVehicleInsertRows();
+  const brandRows = toEvBrandInsertRows();
+  const modelRows = toEvModelInsertRows();
+  const variantRows = toEvVariantInsertRows();
   const stationRows = toChargingStationInsertRows();
   const destinationRows = toDestinationInsertRows();
+  const hotelRows = toHotelInsertRows();
+  const roadRows = toRoadStatusInsertRows();
 
-  for (const row of vehicleRows) {
+  for (const row of brandRows) {
     await db
-      .insert(vehicles)
+      .insert(evBrands)
       .values(row)
       .onConflictDoUpdate({
-        target: vehicles.id,
+        target: evBrands.id,
         set: {
-          make: sql`excluded.make`,
-          model: sql`excluded.model`,
-          variant: sql`excluded.variant`,
-          category: sql`excluded.category`,
-          batteryCapacityKwh: sql`excluded.battery_capacity_kwh`,
-          usableBatteryKwh: sql`excluded.usable_battery_kwh`,
-          brochureRangeKm: sql`excluded.brochure_range_km`,
-          realWorldRangeKm: sql`excluded.real_world_range_km`,
-          efficiencyWhPerKm: sql`excluded.efficiency_wh_per_km`,
-          maxDcChargeKw: sql`excluded.max_dc_charge_kw`,
-          maxAcChargeKw: sql`excluded.max_ac_charge_kw`,
-          connectorTypes: sql`excluded.connector_types`,
-          hasHeatPump: sql`excluded.has_heat_pump`,
+          slug: sql`excluded.slug`,
+          name: sql`excluded.name`,
+          country: sql`excluded.country`,
+          logoUrl: sql`excluded.logo_url`,
           popularInPakistan: sql`excluded.popular_in_pakistan`,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+
+  for (const row of modelRows) {
+    await db
+      .insert(evModels)
+      .values(row)
+      .onConflictDoUpdate({
+        target: evModels.id,
+        set: {
+          brandId: sql`excluded.brand_id`,
+          slug: sql`excluded.slug`,
+          name: sql`excluded.name`,
+          vehicleType: sql`excluded.vehicle_type`,
+          imageUrl: sql`excluded.image_url`,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+
+  for (const row of variantRows) {
+    await db
+      .insert(evVariants)
+      .values(row)
+      .onConflictDoUpdate({
+        target: evVariants.id,
+        set: {
+          modelId: sql`excluded.model_id`,
+          slug: sql`excluded.slug`,
+          name: sql`excluded.name`,
+          batteryKwhUsable: sql`excluded.battery_kwh_usable`,
+          officialRangeKm: sql`excluded.official_range_km`,
+          realWorldRangeKm: sql`excluded.real_world_range_km`,
+          consumptionWhPerKm: sql`excluded.consumption_wh_per_km`,
+          weightKg: sql`excluded.weight_kg`,
+          dragCoefficient: sql`excluded.drag_coefficient`,
+          frontalAreaM2: sql`excluded.frontal_area_m2`,
+          maxDcKw: sql`excluded.max_dc_kw`,
+          maxAcKw: sql`excluded.max_ac_kw`,
+          connectorTypes: sql`excluded.connector_types`,
+          drivetrain: sql`excluded.drivetrain`,
+          vehicleType: sql`excluded.vehicle_type`,
+          regenEfficiency: sql`excluded.regen_efficiency`,
+          hasHeatPump: sql`excluded.has_heat_pump`,
+          imageUrl: sql`excluded.image_url`,
+          yearFrom: sql`excluded.year_from`,
+          yearTo: sql`excluded.year_to`,
           notes: sql`excluded.notes`,
           updatedAt: sql`now()`,
         },
@@ -55,19 +115,25 @@ export async function seedDatabase(): Promise<{
       .onConflictDoUpdate({
         target: chargingStations.id,
         set: {
+          location: sql`excluded.location`,
+          latitude: sql`excluded.latitude`,
+          longitude: sql`excluded.longitude`,
           name: sql`excluded.name`,
+          operator: sql`excluded.operator`,
+          address: sql`excluded.address`,
           city: sql`excluded.city`,
           province: sql`excluded.province`,
           corridor: sql`excluded.corridor`,
-          address: sql`excluded.address`,
-          latitude: sql`excluded.latitude`,
-          longitude: sql`excluded.longitude`,
-          location: sql`excluded.location`,
+          connectorTypes: sql`excluded.connector_types`,
           connectors: sql`excluded.connectors`,
           maxPowerKw: sql`excluded.max_power_kw`,
           isFastCharger: sql`excluded.is_fast_charger`,
-          operator: sql`excluded.operator`,
+          pricePerKwh: sql`excluded.price_per_kwh`,
+          is24_7: sql`excluded.is_24_7`,
+          openingHours: sql`excluded.opening_hours`,
+          hasBackupPower: sql`excluded.has_backup_power`,
           status: sql`excluded.status`,
+          verifiedLevel: sql`excluded.verified_level`,
           accessNotes: sql`excluded.access_notes`,
           planBNotes: sql`excluded.plan_b_notes`,
           amenities: sql`excluded.amenities`,
@@ -85,24 +151,75 @@ export async function seedDatabase(): Promise<{
       .onConflictDoUpdate({
         target: destinations.id,
         set: {
+          slug: sql`excluded.slug`,
           name: sql`excluded.name`,
           region: sql`excluded.region`,
           category: sql`excluded.category`,
+          location: sql`excluded.location`,
           latitude: sql`excluded.latitude`,
           longitude: sql`excluded.longitude`,
-          location: sql`excluded.location`,
-          elevationMeters: sql`excluded.elevation_meters`,
+          altitudeM: sql`excluded.altitude_m`,
           typicalLowTempC: sql`excluded.typical_low_temp_c`,
+          description: sql`excluded.description`,
+          evFriendlyScore: sql`excluded.ev_friendly_score`,
+          bestSeason: sql`excluded.best_season`,
+          coverImage: sql`excluded.cover_image`,
+          gallery: sql`excluded.gallery`,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+
+  for (const row of hotelRows) {
+    await db
+      .insert(hotels)
+      .values(row)
+      .onConflictDoUpdate({
+        target: hotels.id,
+        set: {
+          slug: sql`excluded.slug`,
+          name: sql`excluded.name`,
+          city: sql`excluded.city`,
+          region: sql`excluded.region`,
+          address: sql`excluded.address`,
+          location: sql`excluded.location`,
+          latitude: sql`excluded.latitude`,
+          longitude: sql`excluded.longitude`,
+          hasEvCharging: sql`excluded.has_ev_charging`,
+          chargerType: sql`excluded.charger_type`,
+          powerKw: sql`excluded.power_kw`,
+          phone: sql`excluded.phone`,
           notes: sql`excluded.notes`,
           updatedAt: sql`now()`,
         },
       });
   }
 
+  for (const row of roadRows) {
+    await db
+      .insert(roadStatus)
+      .values(row)
+      .onConflictDoUpdate({
+        target: roadStatus.id,
+        set: {
+          slug: sql`excluded.slug`,
+          segmentName: sql`excluded.segment_name`,
+          corridor: sql`excluded.corridor`,
+          status: sql`excluded.status`,
+          reason: sql`excluded.reason`,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+
   return {
-    vehiclesCount: vehicleRows.length,
+    brandsCount: brandRows.length,
+    modelsCount: modelRows.length,
+    variantsCount: variantRows.length,
     stationsCount: stationRows.length,
     destinationsCount: destinationRows.length,
+    hotelsCount: hotelRows.length,
+    roadStatusCount: roadRows.length,
   };
 }
 
@@ -115,7 +232,7 @@ if (isDirectExecution) {
   seedDatabase()
     .then((counts) => {
       console.log(
-        `Seeded ${counts.vehiclesCount} vehicles, ${counts.stationsCount} charging stations, and ${counts.destinationsCount} destinations.`,
+        `Seeded ${counts.brandsCount} brands, ${counts.modelsCount} models, ${counts.variantsCount} variants, ${counts.stationsCount} stations, ${counts.destinationsCount} destinations, ${counts.hotelsCount} hotels, and ${counts.roadStatusCount} road statuses.`,
       );
     })
     .catch((error) => {

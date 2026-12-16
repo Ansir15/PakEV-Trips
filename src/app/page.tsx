@@ -208,14 +208,16 @@ export default async function HomePage() {
                           {destinationsCopy.categories[destination.category]}
                         </Badge>
                         <span className="text-sm text-muted-foreground">
-                          {destination.elevationMeters} {destinationsCopy.elevationUnit}
+                          {destination.altitudeM} {destinationsCopy.elevationUnit}
                         </span>
                       </div>
                       <CardTitle className="flex items-center gap-2 pt-1">
                         <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                         <span>{destination.name}</span>
                       </CardTitle>
-                      <CardDescription className="text-sm">{destination.notes}</CardDescription>
+                      <CardDescription className="text-sm">
+                        {destination.description}
+                      </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
                       <div className="flex items-center justify-between gap-2">

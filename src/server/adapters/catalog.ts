@@ -1,46 +1,81 @@
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { chargingStations, destinations, vehicles, type StationConnector } from "@/db/schema";
-import { CHARGING_STATION_SEEDS, DESTINATION_SEEDS, VEHICLE_SEEDS } from "@/db/seed-data";
+import {
+  chargingStations,
+  destinations,
+  evBrands,
+  evModels,
+  evVariants,
+  hotels,
+  roadStatus,
+  type OpeningHoursMap,
+  type StationConnector,
+} from "@/db/schema";
+import {
+  CHARGING_STATION_SEEDS,
+  DESTINATION_SEEDS,
+  EV_BRAND_SEEDS,
+  EV_MODEL_SEEDS,
+  EV_VARIANT_SEEDS,
+  HOTEL_SEEDS,
+  ROAD_STATUS_SEEDS,
+} from "@/db/seed-data";
 import { getEnv } from "@/lib/env";
 
-export type VehicleCategory = "car" | "suv" | "motorbike" | "rickshaw";
+export type VehicleType = "car" | "bike" | "rickshaw" | "van";
+export type Drivetrain = "fwd" | "rwd" | "awd" | "chain" | "hub_motor";
 export type ChargerStatus = "operational" | "limited" | "planned" | "offline";
+export type VerifiedLevel = "unverified" | "community" | "partner" | "field_checked";
 export type DestinationCategory = "city" | "mountain" | "motorway_hub";
+export type RoadConditionStatus = "open" | "restricted" | "closed";
 
 export interface Vehicle {
   id: string;
+  brandId: string;
+  modelId: string;
   make: string;
   model: string;
   variant: string;
-  category: VehicleCategory;
-  batteryCapacityKwh: number;
-  usableBatteryKwh: number;
-  brochureRangeKm: number;
+  vehicleType: VehicleType;
+  batteryKwhUsable: number;
+  officialRangeKm: number;
   realWorldRangeKm: number;
-  efficiencyWhPerKm: number;
-  maxDcChargeKw: number;
-  maxAcChargeKw: number;
+  consumptionWhPerKm: number;
+  weightKg: number;
+  dragCoefficient: number;
+  frontalAreaM2: number;
+  maxDcKw: number;
+  maxAcKw: number;
   connectorTypes: string[];
+  drivetrain: Drivetrain;
+  regenEfficiency: number;
   hasHeatPump: boolean;
-  popularInPakistan: boolean;
+  imageUrl: string | null;
+  yearFrom: number;
+  yearTo: number | null;
   notes: string;
 }
 
 export interface ChargingStation {
   id: string;
   name: string;
+  operator: string;
+  address: string;
   city: string;
   province: string;
   corridor: string;
-  address: string;
   latitude: number;
   longitude: number;
+  connectorTypes: string[];
   connectors: StationConnector[];
   maxPowerKw: number;
   isFastCharger: boolean;
-  operator: string;
+  pricePerKwh: number | null;
+  is24_7: boolean;
+  openingHours: OpeningHoursMap;
+  hasBackupPower: boolean;
   status: ChargerStatus;
+  verifiedLevel: VerifiedLevel;
   accessNotes: string;
   planBNotes: string;
   amenities: string[];
@@ -50,62 +85,154 @@ export interface ChargingStation {
 
 export interface Destination {
   id: string;
+  slug: string;
   name: string;
   region: string;
   category: DestinationCategory;
   latitude: number;
   longitude: number;
-  elevationMeters: number;
+  altitudeM: number;
   typicalLowTempC: number;
+  description: string;
+  evFriendlyScore: number;
+  bestSeason: string;
+  coverImage: string;
+  gallery: string[];
+}
+
+export interface Hotel {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  region: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  hasEvCharging: boolean;
+  chargerType: string | null;
+  powerKw: number | null;
+  phone: string | null;
   notes: string;
+}
+
+export interface RoadStatus {
+  id: string;
+  slug: string;
+  segmentName: string;
+  corridor: string;
+  status: RoadConditionStatus;
+  reason: string;
 }
 
 export interface CatalogAdapter {
   listVehicles(): Promise<Vehicle[]>;
   listChargingStations(): Promise<ChargingStation[]>;
   listDestinations(): Promise<Destination[]>;
+  listHotels(): Promise<Hotel[]>;
+  listRoadStatuses(): Promise<RoadStatus[]>;
 }
 
 export class MockCatalogAdapter implements CatalogAdapter {
   async listVehicles(): Promise<Vehicle[]> {
-    return VEHICLE_SEEDS.map((v) => ({ ...v, connectorTypes: [...v.connectorTypes] }));
+    const brandMap = new Map(EV_BRAND_SEEDS.map((b) => [b.id, b]));
+    const modelMap = new Map(EV_MODEL_SEEDS.map((m) => [m.id, m]));
+
+    return EV_VARIANT_SEEDS.map((variant) => {
+      const model = modelMap.get(variant.modelId);
+      const brand = model ? brandMap.get(model.brandId) : undefined;
+      return {
+        id: variant.id,
+        brandId: brand?.id ?? "",
+        modelId: variant.modelId,
+        make: brand?.name ?? "",
+        model: model?.name ?? "",
+        variant: variant.name,
+        vehicleType: variant.vehicleType,
+        batteryKwhUsable: variant.batteryKwhUsable,
+        officialRangeKm: variant.officialRangeKm,
+        realWorldRangeKm: variant.realWorldRangeKm,
+        consumptionWhPerKm: variant.consumptionWhPerKm,
+        weightKg: variant.weightKg,
+        dragCoefficient: variant.dragCoefficient,
+        frontalAreaM2: variant.frontalAreaM2,
+        maxDcKw: variant.maxDcKw,
+        maxAcKw: variant.maxAcKw,
+        connectorTypes: [...variant.connectorTypes],
+        drivetrain: variant.drivetrain,
+        regenEfficiency: variant.regenEfficiency,
+        hasHeatPump: variant.hasHeatPump,
+        imageUrl: variant.imageUrl,
+        yearFrom: variant.yearFrom,
+        yearTo: variant.yearTo,
+        notes: variant.notes,
+      };
+    });
   }
 
   async listChargingStations(): Promise<ChargingStation[]> {
     return CHARGING_STATION_SEEDS.map((station) => ({
       ...station,
+      connectorTypes: [...station.connectorTypes],
       connectors: station.connectors.map((c) => ({ ...c })),
+      openingHours: { ...station.openingHours },
       amenities: [...station.amenities],
       lastVerifiedAt: station.lastVerifiedAt.toISOString(),
     }));
   }
 
   async listDestinations(): Promise<Destination[]> {
-    return DESTINATION_SEEDS.map((d) => ({ ...d }));
+    return DESTINATION_SEEDS.map((d) => ({ ...d, gallery: [...d.gallery] }));
+  }
+
+  async listHotels(): Promise<Hotel[]> {
+    return HOTEL_SEEDS.map((h) => ({ ...h }));
+  }
+
+  async listRoadStatuses(): Promise<RoadStatus[]> {
+    return ROAD_STATUS_SEEDS.map((r) => ({ ...r }));
   }
 }
 
 export class PostgresCatalogAdapter implements CatalogAdapter {
   async listVehicles(): Promise<Vehicle[]> {
     const db = getDb();
-    const rows = await db.select().from(vehicles).orderBy(asc(vehicles.make), asc(vehicles.model));
-    return rows.map((row) => ({
-      id: row.id,
-      make: row.make,
-      model: row.model,
-      variant: row.variant,
-      category: row.category,
-      batteryCapacityKwh: row.batteryCapacityKwh,
-      usableBatteryKwh: row.usableBatteryKwh,
-      brochureRangeKm: row.brochureRangeKm,
-      realWorldRangeKm: row.realWorldRangeKm,
-      efficiencyWhPerKm: row.efficiencyWhPerKm,
-      maxDcChargeKw: row.maxDcChargeKw,
-      maxAcChargeKw: row.maxAcChargeKw,
-      connectorTypes: row.connectorTypes,
-      hasHeatPump: row.hasHeatPump,
-      popularInPakistan: row.popularInPakistan,
-      notes: row.notes,
+    const rows = await db
+      .select({
+        variant: evVariants,
+        model: evModels,
+        brand: evBrands,
+      })
+      .from(evVariants)
+      .innerJoin(evModels, eq(evVariants.modelId, evModels.id))
+      .innerJoin(evBrands, eq(evModels.brandId, evBrands.id))
+      .orderBy(asc(evBrands.name), asc(evModels.name), asc(evVariants.name));
+
+    return rows.map(({ variant, model, brand }) => ({
+      id: variant.id,
+      brandId: brand.id,
+      modelId: model.id,
+      make: brand.name,
+      model: model.name,
+      variant: variant.name,
+      vehicleType: variant.vehicleType,
+      batteryKwhUsable: variant.batteryKwhUsable,
+      officialRangeKm: variant.officialRangeKm,
+      realWorldRangeKm: variant.realWorldRangeKm,
+      consumptionWhPerKm: variant.consumptionWhPerKm,
+      weightKg: variant.weightKg,
+      dragCoefficient: variant.dragCoefficient,
+      frontalAreaM2: variant.frontalAreaM2,
+      maxDcKw: variant.maxDcKw,
+      maxAcKw: variant.maxAcKw,
+      connectorTypes: variant.connectorTypes,
+      drivetrain: variant.drivetrain,
+      regenEfficiency: variant.regenEfficiency,
+      hasHeatPump: variant.hasHeatPump,
+      imageUrl: variant.imageUrl,
+      yearFrom: variant.yearFrom,
+      yearTo: variant.yearTo,
+      notes: variant.notes,
     }));
   }
 
@@ -115,20 +242,27 @@ export class PostgresCatalogAdapter implements CatalogAdapter {
       .select()
       .from(chargingStations)
       .orderBy(asc(chargingStations.city), asc(chargingStations.name));
+
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
+      operator: row.operator,
+      address: row.address,
       city: row.city,
       province: row.province,
       corridor: row.corridor,
-      address: row.address,
       latitude: row.latitude,
       longitude: row.longitude,
+      connectorTypes: row.connectorTypes,
       connectors: row.connectors,
       maxPowerKw: row.maxPowerKw,
       isFastCharger: row.isFastCharger,
-      operator: row.operator,
+      pricePerKwh: row.pricePerKwh,
+      is24_7: row.is24_7,
+      openingHours: row.openingHours,
+      hasBackupPower: row.hasBackupPower,
       status: row.status,
+      verifiedLevel: row.verifiedLevel,
       accessNotes: row.accessNotes,
       planBNotes: row.planBNotes,
       amenities: row.amenities,
@@ -142,14 +276,52 @@ export class PostgresCatalogAdapter implements CatalogAdapter {
     const rows = await db.select().from(destinations).orderBy(asc(destinations.name));
     return rows.map((row) => ({
       id: row.id,
+      slug: row.slug,
       name: row.name,
       region: row.region,
       category: row.category,
       latitude: row.latitude,
       longitude: row.longitude,
-      elevationMeters: row.elevationMeters,
+      altitudeM: row.altitudeM,
       typicalLowTempC: row.typicalLowTempC,
+      description: row.description,
+      evFriendlyScore: row.evFriendlyScore,
+      bestSeason: row.bestSeason,
+      coverImage: row.coverImage,
+      gallery: row.gallery,
+    }));
+  }
+
+  async listHotels(): Promise<Hotel[]> {
+    const db = getDb();
+    const rows = await db.select().from(hotels).orderBy(asc(hotels.city), asc(hotels.name));
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      city: row.city,
+      region: row.region,
+      address: row.address,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      hasEvCharging: row.hasEvCharging,
+      chargerType: row.chargerType,
+      powerKw: row.powerKw,
+      phone: row.phone,
       notes: row.notes,
+    }));
+  }
+
+  async listRoadStatuses(): Promise<RoadStatus[]> {
+    const db = getDb();
+    const rows = await db.select().from(roadStatus).orderBy(asc(roadStatus.segmentName));
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      segmentName: row.segmentName,
+      corridor: row.corridor,
+      status: row.status,
+      reason: row.reason,
     }));
   }
 }

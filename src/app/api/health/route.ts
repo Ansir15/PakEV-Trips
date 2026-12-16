@@ -6,10 +6,12 @@ export async function GET() {
   try {
     const env = getEnv();
     const catalog = getCatalogAdapter();
-    const [vehicles, stations, destinations] = await Promise.all([
+    const [vehicles, stations, destinations, hotels, roadStatuses] = await Promise.all([
       catalog.listVehicles(),
       catalog.listChargingStations(),
       catalog.listDestinations(),
+      catalog.listHotels(),
+      catalog.listRoadStatuses(),
     ]);
 
     return NextResponse.json({
@@ -20,6 +22,8 @@ export async function GET() {
         vehicles: vehicles.length,
         chargingStations: stations.length,
         destinations: destinations.length,
+        hotels: hotels.length,
+        roadStatuses: roadStatuses.length,
       },
     });
   } catch (error) {

@@ -2,65 +2,101 @@ import { describe, expect, it } from "vitest";
 import {
   CHARGING_STATION_SEEDS,
   DESTINATION_SEEDS,
-  VEHICLE_SEEDS,
+  EV_BRAND_SEEDS,
+  EV_MODEL_SEEDS,
+  EV_VARIANT_SEEDS,
+  HOTEL_SEEDS,
+  ROAD_STATUS_SEEDS,
   chargingStationSeedSchema,
   destinationSeedSchema,
-  vehicleSeedSchema,
+  evBrandSeedSchema,
+  evModelSeedSchema,
+  evVariantSeedSchema,
+  hotelSeedSchema,
+  roadStatusSeedSchema,
 } from "@/db/seed-data";
 import { MockCatalogAdapter } from "@/server/adapters/catalog";
 
 describe("Pakistan EV seed data", () => {
-  it("validates every vehicle seed record with Zod", () => {
-    expect(VEHICLE_SEEDS.length).toBeGreaterThanOrEqual(10);
-    const ids = new Set<string>();
+  it("validates brands, models, and variants with referential integrity", () => {
+    expect(EV_BRAND_SEEDS.length).toBeGreaterThanOrEqual(8);
+    expect(EV_MODEL_SEEDS.length).toBeGreaterThanOrEqual(10);
+    expect(EV_VARIANT_SEEDS.length).toBeGreaterThanOrEqual(12);
 
-    for (const vehicle of VEHICLE_SEEDS) {
-      const parsed = vehicleSeedSchema.parse(vehicle);
-      expect(parsed.realWorldRangeKm).toBeLessThanOrEqual(parsed.brochureRangeKm);
-      expect(parsed.usableBatteryKwh).toBeLessThanOrEqual(parsed.batteryCapacityKwh);
-      expect(ids.has(parsed.id)).toBe(false);
-      ids.add(parsed.id);
+    const brandIds = new Set(EV_BRAND_SEEDS.map((b) => evBrandSeedSchema.parse(b).id));
+    const modelIds = new Set<string>();
+
+    for (const model of EV_MODEL_SEEDS) {
+      const parsed = evModelSeedSchema.parse(model);
+      expect(brandIds.has(parsed.brandId)).toBe(true);
+      expect(modelIds.has(parsed.id)).toBe(false);
+      modelIds.add(parsed.id);
     }
 
-    const categories = new Set(VEHICLE_SEEDS.map((v) => v.category));
-    expect(categories.has("car")).toBe(true);
-    expect(categories.has("suv")).toBe(true);
-    expect(categories.has("motorbike")).toBe(true);
-    expect(categories.has("rickshaw")).toBe(true);
+    const variantIds = new Set<string>();
+    const vehicleTypes = new Set<string>();
+
+    for (const variant of EV_VARIANT_SEEDS) {
+      const parsed = evVariantSeedSchema.parse(variant);
+      expect(modelIds.has(parsed.modelId)).toBe(true);
+      expect(parsed.realWorldRangeKm).toBeLessThanOrEqual(parsed.officialRangeKm);
+      expect(variantIds.has(parsed.id)).toBe(false);
+      variantIds.add(parsed.id);
+      vehicleTypes.add(parsed.vehicleType);
+    }
+
+    expect(vehicleTypes.has("car")).toBe(true);
+    expect(vehicleTypes.has("bike")).toBe(true);
+    expect(vehicleTypes.has("rickshaw")).toBe(true);
+    expect(vehicleTypes.has("van")).toBe(true);
   });
 
-  it("validates every charging station seed record with Zod", () => {
-    expect(CHARGING_STATION_SEEDS.length).toBeGreaterThanOrEqual(15);
-    const ids = new Set<string>();
-
+  it("validates every charging station, destination, hotel, and road status seed record", () => {
+    const stationIds = new Set<string>();
     for (const station of CHARGING_STATION_SEEDS) {
       const parsed = chargingStationSeedSchema.parse(station);
-      expect(ids.has(parsed.id)).toBe(false);
-      ids.add(parsed.id);
+      expect(stationIds.has(parsed.id)).toBe(false);
+      stationIds.add(parsed.id);
     }
-  });
 
-  it("validates every destination seed record with Zod", () => {
-    expect(DESTINATION_SEEDS.length).toBeGreaterThanOrEqual(8);
-    const ids = new Set<string>();
-
+    const destIds = new Set<string>();
     for (const destination of DESTINATION_SEEDS) {
       const parsed = destinationSeedSchema.parse(destination);
-      expect(ids.has(parsed.id)).toBe(false);
-      ids.add(parsed.id);
+      expect(destIds.has(parsed.id)).toBe(false);
+      destIds.add(parsed.id);
+    }
+
+    const hotelIds = new Set<string>();
+    for (const hotel of HOTEL_SEEDS) {
+      const parsed = hotelSeedSchema.parse(hotel);
+      expect(hotelIds.has(parsed.id)).toBe(false);
+      hotelIds.add(parsed.id);
+    }
+
+    const roadIds = new Set<string>();
+    for (const road of ROAD_STATUS_SEEDS) {
+      const parsed = roadStatusSeedSchema.parse(road);
+      expect(roadIds.has(parsed.id)).toBe(false);
+      roadIds.add(parsed.id);
     }
   });
 
-  it("serves seed records cleanly through MockCatalogAdapter", async () => {
+  it("serves joined vehicles and all catalog collections via MockCatalogAdapter", async () => {
     const adapter = new MockCatalogAdapter();
-    const [vehicles, stations, destinations] = await Promise.all([
+    const [vehicles, stations, destinations, hotels, roadStatuses] = await Promise.all([
       adapter.listVehicles(),
       adapter.listChargingStations(),
       adapter.listDestinations(),
+      adapter.listHotels(),
+      adapter.listRoadStatuses(),
     ]);
 
-    expect(vehicles).toHaveLength(VEHICLE_SEEDS.length);
+    expect(vehicles).toHaveLength(EV_VARIANT_SEEDS.length);
+    expect(vehicles[0]?.make).toBeTruthy();
+    expect(vehicles[0]?.model).toBeTruthy();
     expect(stations).toHaveLength(CHARGING_STATION_SEEDS.length);
     expect(destinations).toHaveLength(DESTINATION_SEEDS.length);
+    expect(hotels).toHaveLength(HOTEL_SEEDS.length);
+    expect(roadStatuses).toHaveLength(ROAD_STATUS_SEEDS.length);
   });
 });

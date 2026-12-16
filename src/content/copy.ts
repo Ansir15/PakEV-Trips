@@ -164,9 +164,9 @@ export const COPY = {
   },
   vehicleCategories: {
     car: "Car",
-    suv: "SUV",
-    motorbike: "E-Bike",
+    bike: "E-Bike",
     rickshaw: "EV Rickshaw",
+    van: "Van",
   },
   footer: {
     copyright: "PakEV Trips",
