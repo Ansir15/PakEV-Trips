@@ -12,6 +12,24 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center gap-4">
           <Link
+            href="/plan"
+            className="inline-flex min-h-10 items-center font-medium hover:text-foreground"
+          >
+            {COPY.nav.planTrip}
+          </Link>
+          <Link
+            href="/vehicles"
+            className="inline-flex min-h-10 items-center font-medium hover:text-foreground"
+          >
+            {COPY.nav.vehicles}
+          </Link>
+          <Link
+            href="/garage"
+            className="inline-flex min-h-10 items-center font-medium hover:text-foreground"
+          >
+            {COPY.nav.garage}
+          </Link>
+          <Link
             href="/#how-it-works"
             className="inline-flex min-h-10 items-center font-medium hover:text-foreground"
           >

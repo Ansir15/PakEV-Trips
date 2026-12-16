@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Mountain, ThermometerSnowflake } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, Mountain, ThermometerSnowflake } from "lucide-react";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { Badge } from "@/components/ui/badge";
@@ -95,12 +95,21 @@ async function DestinationContent({ params }: DestinationPageProps) {
           </div>
         </div>
 
-        <Button asChild size="lg" variant="outline">
-          <Link href="/#destinations">
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-            <span>{COPY.buttons.back}</span>
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href={`/plan?tslug=${encodeURIComponent(destination.slug)}`}>
+              <span>{COPY.buttons.planHere}</span>
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </Link>
+          </Button>
+
+          <Button asChild size="lg" variant="outline">
+            <Link href="/#destinations">
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+              <span>{COPY.buttons.back}</span>
+            </Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
