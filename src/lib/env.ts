@@ -19,6 +19,8 @@ export const envSchema = z
       z.string().url().default("https://router.project-osrm.org"),
     ),
     ORS_API_KEY: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+    ELEVATION_PROVIDER: z.enum(["mock", "open-meteo"]).default("mock"),
+    WEATHER_PROVIDER: z.enum(["mock", "open-meteo"]).default("mock"),
     GEOCODING_PROVIDER: z.enum(["mock", "nominatim"]).default("mock"),
     AUTH_PROVIDER: z.enum(["mock", "supabase"]).default("mock"),
     NEXT_PUBLIC_SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
