@@ -31,13 +31,20 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     expect(currentUrl).toContain("rel=1");
 
     const main = page.getByRole("main");
+    await expect(main.getByTestId("verdict-card")).toBeVisible();
     await expect(
-      main.getByRole("heading", { level: 1, name: COPY.planResult.title }),
+      main.getByRole("heading", {
+        level: 1,
+        name: /You can make it|Possible, but be careful|Not safe/,
+      }),
     ).toBeVisible();
-    await expect(main.getByText(COPY.app.disclaimer)).toBeVisible();
+    await expect(main.getByText(COPY.planResult.relativeHouse.title)).toBeVisible();
+    await expect(main.getByText(COPY.planResult.timeline.title)).toBeVisible();
+    await expect(main.getByText(COPY.planResult.planB.title)).toBeVisible();
+    await expect(main.getByText(COPY.app.disclaimer).first()).toBeVisible();
 
-    // Edit trip inputs returns to /plan with preserved state
-    await main.getByRole("link", { name: COPY.buttons.editTripInputs }).click();
+    // Edit trip returns to /plan with preserved state
+    await main.getByRole("link", { name: COPY.planResult.actions.editTrip }).click();
     await expect(page).toHaveURL(/\/plan\?/);
     expect(page.url()).toContain("v=byd-seal");
   });
