@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { COPY } from "@/content/copy";
 import type { PlacePoint } from "@/features/trip-planner/schemas";
+import { loadMapLibre } from "@/lib/maplibre";
 
 interface MapPickerDialogProps {
   open: boolean;
@@ -48,7 +49,7 @@ function MapPickerInner({
     let isMounted = true;
     let mapInstance: { remove: () => void } | null = null;
 
-    import("maplibre-gl")
+    loadMapLibre()
       .then((maplibre) => {
         if (!isMounted || !containerRef.current) {
           return;

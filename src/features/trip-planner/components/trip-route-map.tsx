@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { COPY } from "@/content/copy";
 import type { ComputedTripPlan } from "@/features/trip-planner/engine/compute-trip-plan";
+import { loadMapLibre } from "@/lib/maplibre";
 
 interface TripRouteMapProps {
   startName: string;
@@ -82,7 +83,7 @@ export function TripRouteMap({
     const tileUrl =
       process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
-    import("maplibre-gl")
+    loadMapLibre()
       .then((maplibre) => {
         if (!isMounted || !containerRef.current) {
           return;

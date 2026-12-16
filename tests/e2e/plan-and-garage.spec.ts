@@ -5,6 +5,18 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
   test("selects a vehicle, fills trip inputs, submits to /plan/result with URL state", async ({
     page,
   }) => {
+    const workerErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error" && msg.text().includes("Worker failed to load")) {
+        workerErrors.push(msg.text());
+      }
+    });
+    page.on("pageerror", (err) => {
+      if (err.message.includes("Worker failed to load")) {
+        workerErrors.push(err.message);
+      }
+    });
+
     await page.goto("/plan");
 
     await expect(
@@ -42,6 +54,7 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     await expect(main.getByText(COPY.planResult.timeline.title)).toBeVisible();
     await expect(main.getByText(COPY.planResult.planB.title)).toBeVisible();
     await expect(main.getByText(COPY.app.disclaimer).first()).toBeVisible();
+    expect(workerErrors).toEqual([]);
 
     // Edit trip returns to /plan with preserved state
     await main.getByRole("link", { name: COPY.planResult.actions.editTrip }).click();
