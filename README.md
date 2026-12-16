@@ -20,10 +20,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser. By default,
    docker compose up -d
    ```
 
-2. Push the Drizzle schema and seed the Pakistan EV dataset:
+2. Run the Drizzle + PostGIS migrations and seed the Pakistan EV dataset:
 
    ```bash
-   npm run db:push
+   npm run db:migrate
    npm run db:seed
    ```
 
