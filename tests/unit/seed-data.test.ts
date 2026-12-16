@@ -18,10 +18,10 @@ import {
 import { MockCatalogAdapter } from "@/server/adapters/catalog";
 
 describe("Pakistan EV seed data", () => {
-  it("validates brands, models, and variants with referential integrity", () => {
-    expect(EV_BRAND_SEEDS.length).toBeGreaterThanOrEqual(8);
-    expect(EV_MODEL_SEEDS.length).toBeGreaterThanOrEqual(10);
-    expect(EV_VARIANT_SEEDS.length).toBeGreaterThanOrEqual(12);
+  it("contains 25+ validated EV variants with referential integrity", () => {
+    expect(EV_BRAND_SEEDS.length).toBeGreaterThanOrEqual(10);
+    expect(EV_MODEL_SEEDS.length).toBeGreaterThanOrEqual(18);
+    expect(EV_VARIANT_SEEDS.length).toBeGreaterThanOrEqual(25);
 
     const brandIds = new Set(EV_BRAND_SEEDS.map((b) => evBrandSeedSchema.parse(b).id));
     const modelIds = new Set<string>();
@@ -51,19 +51,57 @@ describe("Pakistan EV seed data", () => {
     expect(vehicleTypes.has("van")).toBe(true);
   });
 
-  it("validates every charging station, destination, hotel, and road status seed record", () => {
+  it("contains 20 sample charging stations along M-1, M-2, N-5, and KKH flagged source=sample", () => {
+    expect(CHARGING_STATION_SEEDS).toHaveLength(20);
+
     const stationIds = new Set<string>();
+    const corridors = new Set<string>();
+
     for (const station of CHARGING_STATION_SEEDS) {
       const parsed = chargingStationSeedSchema.parse(station);
+      expect(parsed.source).toBe("sample");
       expect(stationIds.has(parsed.id)).toBe(false);
       stationIds.add(parsed.id);
+      corridors.add(parsed.corridor);
     }
+
+    expect(corridors.has("M-1 Motorway")).toBe(true);
+    expect(corridors.has("M-2 Motorway")).toBe(true);
+    expect(corridors.has("N-5 Highway")).toBe(true);
+    expect(corridors.has("KKH")).toBe(true);
+  });
+
+  it("contains 15+ Pakistani destinations plus hotels and road statuses", () => {
+    expect(DESTINATION_SEEDS.length).toBeGreaterThanOrEqual(15);
 
     const destIds = new Set<string>();
     for (const destination of DESTINATION_SEEDS) {
       const parsed = destinationSeedSchema.parse(destination);
       expect(destIds.has(parsed.id)).toBe(false);
       destIds.add(parsed.id);
+    }
+
+    for (const requiredId of [
+      "murree",
+      "nathia-gali",
+      "naran",
+      "kaghan",
+      "babusar",
+      "swat-mingora",
+      "kalam",
+      "hunza",
+      "skardu",
+      "fairy-meadows",
+      "gilgit",
+      "chitral",
+      "lahore",
+      "islamabad",
+      "karachi",
+      "multan",
+      "quetta",
+      "gwadar",
+    ]) {
+      expect(destIds.has(requiredId)).toBe(true);
     }
 
     const hotelIds = new Set<string>();

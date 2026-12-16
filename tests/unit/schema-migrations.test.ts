@@ -14,6 +14,7 @@ describe("Drizzle + PostGIS migrations", () => {
       "0000_enable_postgis",
       "0001_initial_schema",
       "0002_spatial_functions",
+      "0003_sample_source_default",
     ]);
   });
 

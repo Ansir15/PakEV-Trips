@@ -126,7 +126,7 @@ export const COPY = {
       tempUnit: "°C",
       chargerSingular: "charging stop nearby",
       chargerPlural: "charging stops nearby",
-      noChargerLabel: "Charge at Mansehra or Abbottabad before climbing",
+      noChargerLabel: "No fast stop in town — check hotel plugs nearby",
       fastBadge: "Fast stop",
       slowBadge: "Slow / wall plug",
       categories: {

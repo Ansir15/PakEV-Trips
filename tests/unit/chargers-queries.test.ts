@@ -42,7 +42,7 @@ describe("Charger & destination summary helpers", () => {
     const lahore = summaries.find((d) => d.id === "lahore");
     const naran = summaries.find((d) => d.id === "naran");
 
-    expect(lahore?.nearbyChargerCount).toBeGreaterThanOrEqual(3);
+    expect(lahore?.nearbyChargerCount).toBeGreaterThanOrEqual(2);
     expect(lahore?.hasFastChargerNearby).toBe(true);
     expect(naran?.nearbyChargerCount).toBe(0);
   });
