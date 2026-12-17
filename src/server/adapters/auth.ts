@@ -160,7 +160,10 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     const callbackUrl = new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL);
     callbackUrl.searchParams.set("next", redirectTo || "/garage");
 
-    const response = await fetch(`${url}/auth/v1/otp`, {
+    const otpEndpoint = new URL(`${url}/auth/v1/otp`);
+    otpEndpoint.searchParams.set("redirect_to", callbackUrl.toString());
+
+    const response = await fetch(otpEndpoint.toString(), {
       method: "POST",
       headers: {
         apikey: anonKey,
@@ -173,11 +176,27 @@ export class SupabaseAuthAdapter implements AuthAdapter {
           emailRedirectTo: callbackUrl.toString(),
         },
       }),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(12000),
     });
 
     if (!response.ok) {
-      throw new Error("Could not send login link. Please try again.");
+      const errorBody = (await response.json().catch(() => null)) as {
+        code?: number;
+        error_code?: string;
+        msg?: string;
+        message?: string;
+      } | null;
+      const errMsg = errorBody?.msg ?? errorBody?.message ?? "";
+      if (
+        response.status === 429 ||
+        errorBody?.error_code === "over_email_send_rate_limit" ||
+        /rate limit/i.test(errMsg)
+      ) {
+        throw new Error(
+          "Too many sign-in emails sent recently (Supabase limit). Check your inbox for the email already sent, or wait a bit.",
+        );
+      }
+      throw new Error(errMsg || "Could not send login link. Please try again.");
     }
 
     return {
