@@ -2,7 +2,7 @@ CREATE TYPE "public"."charger_report_status" AS ENUM('working', 'broken', 'queue
 CREATE TYPE "public"."charger_status" AS ENUM('operational', 'limited', 'planned', 'offline');--> statement-breakpoint
 CREATE TYPE "public"."destination_category" AS ENUM('city', 'mountain', 'motorway_hub');--> statement-breakpoint
 CREATE TYPE "public"."drivetrain" AS ENUM('fwd', 'rwd', 'awd', 'chain', 'hub_motor');--> statement-breakpoint
-CREATE TYPE "public"."road_status" AS ENUM('open', 'restricted', 'closed');--> statement-breakpoint
+CREATE TYPE "public"."road_condition_status" AS ENUM('open', 'restricted', 'closed');--> statement-breakpoint
 CREATE TYPE "public"."vehicle_type" AS ENUM('car', 'bike', 'rickshaw', 'van');--> statement-breakpoint
 CREATE TYPE "public"."verified_level" AS ENUM('unverified', 'community', 'partner', 'field_checked');--> statement-breakpoint
 CREATE TABLE "charger_reports" (
@@ -158,7 +158,7 @@ CREATE TABLE "road_status" (
 	"slug" text NOT NULL,
 	"segment_name" text NOT NULL,
 	"corridor" text NOT NULL,
-	"status" "road_status" DEFAULT 'open' NOT NULL,
+	"status" "road_condition_status" DEFAULT 'open' NOT NULL,
 	"reason" text NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,

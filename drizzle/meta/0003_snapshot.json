@@ -1189,7 +1189,7 @@
         },
         "status": {
           "name": "status",
-          "type": "road_status",
+          "type": "road_condition_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
@@ -1669,8 +1669,8 @@
         "hub_motor"
       ]
     },
-    "public.road_status": {
-      "name": "road_status",
+    "public.road_condition_status": {
+      "name": "road_condition_status",
       "schema": "public",
       "values": [
         "open",

@@ -31,5 +31,9 @@ describe("Drizzle + PostGIS migrations", () => {
     expect(schemaSql).toContain('USING gist ("end_point")');
     expect(fnSql).toContain("find_charging_stations_within_km");
     expect(fnSql).toContain("ST_DWithin");
+
+    // Ensure no PostgreSQL enum shares a name with a table (PostgreSQL error 42710)
+    expect(schemaSql).toContain('CREATE TYPE "public"."road_condition_status"');
+    expect(schemaSql).not.toContain('CREATE TYPE "public"."road_status"');
   });
 });

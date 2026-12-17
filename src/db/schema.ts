@@ -44,7 +44,7 @@ export const destinationCategoryEnum = pgEnum("destination_category", [
   "motorway_hub",
 ]);
 
-export const roadStatusEnum = pgEnum("road_status", ["open", "restricted", "closed"]);
+export const roadStatusEnum = pgEnum("road_condition_status", ["open", "restricted", "closed"]);
 
 export interface StationConnector {
   type: string;
