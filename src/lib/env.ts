@@ -13,6 +13,7 @@ export const envSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     USE_MOCK_DATA: booleanStringSchema,
     DATABASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+    DIRECT_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
     ROUTING_PROVIDER: z.enum(["mock", "osrm", "ors"]).default("mock"),
     OSRM_BASE_URL: z.preprocess(
       emptyToUndefined,

@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { loadLocalEnvFile } from "./connection-url";
 import { closeDb, getDb } from "./index";
 import { seedDatabase } from "./seed";
 
@@ -21,6 +22,10 @@ const isDirectExecution =
   process.argv[1]?.endsWith("reset.ts");
 
 if (isDirectExecution) {
+  loadLocalEnvFile();
+  if (process.env.DIRECT_URL) {
+    process.env.DATABASE_URL = process.env.DIRECT_URL;
+  }
   const force = process.argv.includes("--force");
   resetDatabase({ force })
     .then(() => {

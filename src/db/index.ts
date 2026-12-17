@@ -1,6 +1,7 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { getEnv } from "@/lib/env";
+import { normalizePostgresUrlForClient } from "./connection-url";
 import * as schema from "./schema";
 
 export type AppDatabase = NodePgDatabase<typeof schema>;
@@ -16,9 +17,13 @@ export function getPool(): Pool {
         "DATABASE_URL is not configured. Set DATABASE_URL in .env.local or enable USE_MOCK_DATA=true.",
       );
     }
+    const { connectionString, isRemote } = normalizePostgresUrlForClient(env.DATABASE_URL);
     pool = new Pool({
-      connectionString: env.DATABASE_URL,
+      connectionString,
       max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 10_000,
+      ...(isRemote ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
   return pool;
@@ -38,5 +43,3 @@ export async function closeDb(): Promise<void> {
     dbInstance = null;
   }
 }
-
-export { schema };

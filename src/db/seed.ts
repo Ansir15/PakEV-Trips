@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { loadLocalEnvFile } from "./connection-url";
 import { closeDb, getDb, getPool } from "./index";
 import {
   chargingStations,
@@ -29,7 +30,12 @@ export async function seedDatabase(): Promise<{
   roadStatusCount: number;
 }> {
   const pool = getPool();
-  await pool.query("CREATE EXTENSION IF NOT EXISTS postgis;");
+  const extCheck = await pool.query(
+    "SELECT 1 FROM pg_extension WHERE extname = 'postgis' LIMIT 1;",
+  );
+  if (extCheck.rowCount === 0) {
+    await pool.query("CREATE EXTENSION IF NOT EXISTS postgis;");
+  }
 
   const db = getDb();
 
@@ -229,6 +235,10 @@ const isDirectExecution =
   process.argv[1]?.endsWith("seed.ts");
 
 if (isDirectExecution) {
+  loadLocalEnvFile();
+  if (process.env.DIRECT_URL) {
+    process.env.DATABASE_URL = process.env.DIRECT_URL;
+  }
   seedDatabase()
     .then((counts) => {
       console.log(
