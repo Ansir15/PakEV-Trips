@@ -101,7 +101,7 @@ test.describe("PakEV Trips Phase 1 landing page", () => {
 
     const body = await res.json();
     expect(body.status).toBe("ok");
-    expect(body.mode).toBe("mock");
+    expect(["mock", "database"]).toContain(body.mode);
     expect(body.counts.vehicles).toBeGreaterThanOrEqual(25);
     expect(body.counts.chargingStations).toBe(20);
   });

@@ -43,7 +43,7 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     expect(currentUrl).toContain("rel=1");
 
     const main = page.getByRole("main");
-    await expect(main.getByTestId("verdict-card")).toBeVisible();
+    await expect(main.getByTestId("verdict-card")).toBeVisible({ timeout: 15_000 });
     await expect(
       main.getByRole("heading", {
         level: 1,

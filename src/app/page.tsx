@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -17,6 +18,7 @@ import { SectionHeader } from "@/components/section-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { COPY } from "@/content/copy";
 import { summarizeDestinationsWithChargers } from "@/features/chargers/queries";
 import { getCatalogAdapter } from "@/server/adapters/catalog";
@@ -39,7 +41,7 @@ const FEATURED_DESTINATION_IDS = new Set([
   "karachi",
 ]);
 
-export default async function HomePage() {
+async function FeaturedDestinationsContent() {
   const catalog = getCatalogAdapter();
   const [vehicles, stations, destinations] = await Promise.all([
     catalog.listVehicles(),
@@ -51,7 +53,90 @@ export default async function HomePage() {
   const featuredDestinations = enrichedDestinations.filter((destination) =>
     FEATURED_DESTINATION_IDS.has(destination.id),
   );
+  const { destinations: destinationsCopy } = COPY.sections;
 
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Badge variant="default">
+          {vehicles.length} {destinationsCopy.vehiclesReadyLabel}
+        </Badge>
+        <Badge variant="default">
+          {stations.length} {destinationsCopy.chargersMappedLabel}
+        </Badge>
+        <Badge variant="default">
+          {destinations.length} {destinationsCopy.destinationsLoadedLabel}
+        </Badge>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {featuredDestinations.map((destination) => {
+          const hasChargers = destination.nearbyChargerCount > 0;
+          const chargerUnit =
+            destination.nearbyChargerCount === 1
+              ? destinationsCopy.chargerSingular
+              : destinationsCopy.chargerPlural;
+
+          return (
+            <Link
+              key={destination.id}
+              href={`/destinations/${destination.slug}`}
+              className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <Card className="flex h-full flex-col justify-between transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
+                <CardHeader className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant={destination.category === "mountain" ? "accent" : "default"}>
+                      {destinationsCopy.categories[destination.category]}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">
+                      {destination.altitudeM} {destinationsCopy.elevationUnit}
+                    </span>
+                  </div>
+                  <CardTitle className="flex items-center justify-between gap-2 pt-1">
+                    <span className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{destination.name}</span>
+                    </span>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  </CardTitle>
+                  <CardDescription className="text-sm">{destination.description}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-foreground">
+                      {hasChargers
+                        ? `${destination.nearbyChargerCount} ${chargerUnit}`
+                        : destinationsCopy.noChargerLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                    <span>
+                      {destinationsCopy.winterLowPrefix}: {destination.typicalLowTempC}
+                      {destinationsCopy.tempUnit}
+                    </span>
+                    {hasChargers ? (
+                      <span className="font-medium text-primary">
+                        {destination.hasFastChargerNearby
+                          ? destinationsCopy.fastBadge
+                          : destinationsCopy.slowBadge}
+                      </span>
+                    ) : null}
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export default function HomePage() {
   const { howItWorks, features, destinations: destinationsCopy, finalCta } = COPY.sections;
   const { sampleCard } = COPY.hero;
 
@@ -181,91 +266,20 @@ export default async function HomePage() {
           className="scroll-mt-24 border-t border-border bg-card/50 py-14 sm:py-16"
         >
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <SectionHeader
-                title={destinationsCopy.title}
-                description={destinationsCopy.subtitle}
-              />
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="default">
-                  {vehicles.length} {destinationsCopy.vehiclesReadyLabel}
-                </Badge>
-                <Badge variant="default">
-                  {stations.length} {destinationsCopy.chargersMappedLabel}
-                </Badge>
-                <Badge variant="default">
-                  {destinations.length} {destinationsCopy.destinationsLoadedLabel}
-                </Badge>
-              </div>
-            </div>
+            <SectionHeader title={destinationsCopy.title} description={destinationsCopy.subtitle} />
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredDestinations.map((destination) => {
-                const hasChargers = destination.nearbyChargerCount > 0;
-                const chargerUnit =
-                  destination.nearbyChargerCount === 1
-                    ? destinationsCopy.chargerSingular
-                    : destinationsCopy.chargerPlural;
+            <Suspense
+              fallback={
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <Skeleton className="h-52 rounded-2xl" />
+                  <Skeleton className="h-52 rounded-2xl" />
+                  <Skeleton className="h-52 rounded-2xl" />
+                </div>
+              }
+            >
+              <FeaturedDestinationsContent />
+            </Suspense>
 
-                return (
-                  <Link
-                    key={destination.id}
-                    href={`/destinations/${destination.slug}`}
-                    className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    <Card className="flex h-full flex-col justify-between transition-all duration-150 group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-md">
-                      <CardHeader className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge
-                            variant={destination.category === "mountain" ? "accent" : "default"}
-                          >
-                            {destinationsCopy.categories[destination.category]}
-                          </Badge>
-                          <span className="text-sm text-muted-foreground">
-                            {destination.altitudeM} {destinationsCopy.elevationUnit}
-                          </span>
-                        </div>
-                        <CardTitle className="flex items-center justify-between gap-2 pt-1">
-                          <span className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                            <span>{destination.name}</span>
-                          </span>
-                          <ArrowRight
-                            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                            aria-hidden="true"
-                          />
-                        </CardTitle>
-                        <CardDescription className="text-sm">
-                          {destination.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-2 border-t border-border/70 pt-4 text-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-foreground">
-                            {hasChargers
-                              ? `${destination.nearbyChargerCount} ${chargerUnit}`
-                              : destinationsCopy.noChargerLabel}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 text-muted-foreground">
-                          <span>
-                            {destinationsCopy.winterLowPrefix}: {destination.typicalLowTempC}
-                            {destinationsCopy.tempUnit}
-                          </span>
-                          {hasChargers ? (
-                            <span className="font-medium text-primary">
-                              {destination.hasFastChargerNearby
-                                ? destinationsCopy.fastBadge
-                                : destinationsCopy.slowBadge}
-                            </span>
-                          ) : null}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
             <p className="text-sm font-medium text-muted-foreground">{COPY.app.disclaimer}</p>
           </div>
         </section>

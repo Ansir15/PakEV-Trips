@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { SectionHeader } from "@/components/section-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import { COPY } from "@/content/copy";
 import { VehiclesCatalogClient } from "@/features/vehicles/components/vehicles-catalog-client";
 import { getCatalogAdapter } from "@/server/adapters/catalog";
@@ -11,10 +13,14 @@ export const metadata: Metadata = {
   description: COPY.vehiclesPage.subtitle,
 };
 
-export default async function VehiclesPage() {
+async function VehiclesCatalogLoader() {
   const catalog = getCatalogAdapter();
   const [brands, vehicles] = await Promise.all([catalog.listBrands(), catalog.listVehicles()]);
 
+  return <VehiclesCatalogClient brands={brands} vehicles={vehicles} />;
+}
+
+export default function VehiclesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -27,7 +33,17 @@ export default async function VehiclesPage() {
           title={COPY.vehiclesPage.title}
           description={COPY.vehiclesPage.subtitle}
         />
-        <VehiclesCatalogClient brands={brands} vehicles={vehicles} />
+        <Suspense
+          fallback={
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-56 rounded-2xl" />
+              <Skeleton className="h-56 rounded-2xl" />
+              <Skeleton className="h-56 rounded-2xl" />
+            </div>
+          }
+        >
+          <VehiclesCatalogLoader />
+        </Suspense>
       </main>
       <Footer />
     </div>

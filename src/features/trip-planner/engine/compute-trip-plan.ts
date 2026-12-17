@@ -379,14 +379,25 @@ export function evaluateTripPlan(params: {
  * Full server trip computation wiring Catalog + Routing + Elevation + Weather + PostGIS (when DB live).
  */
 export async function computeServerTripPlan(input: TripInput): Promise<ComputedTripPlan> {
+  const waypoints = [
+    { latitude: input.start.latitude, longitude: input.start.longitude },
+    ...input.waypoints.map((w) => ({ latitude: w.latitude, longitude: w.longitude })),
+    { latitude: input.destination.latitude, longitude: input.destination.longitude },
+  ];
+
   const env = getEnv();
   const catalog = getCatalogAdapter();
-  const [vehicles, stations, destinations, hotels, roadStatuses] = await Promise.all([
-    catalog.listVehicles(),
-    catalog.listChargingStations(),
-    catalog.listDestinations(),
-    catalog.listHotels(),
-    catalog.listRoadStatuses(),
+  const routingAdapter = getRoutingAdapter();
+
+  const [[vehicles, stations, destinations, hotels, roadStatuses], route] = await Promise.all([
+    Promise.all([
+      catalog.listVehicles(),
+      catalog.listChargingStations(),
+      catalog.listDestinations(),
+      catalog.listHotels(),
+      catalog.listRoadStatuses(),
+    ]),
+    routingAdapter.getRoute(waypoints),
   ]);
 
   let vehicleSpec: RangeVehicleSpec;
@@ -400,19 +411,19 @@ export async function computeServerTripPlan(input: TripInput): Promise<ComputedT
     vehicleSpec = vehicleToRangeSpec(matched);
   }
 
-  const waypoints = [
-    { latitude: input.start.latitude, longitude: input.start.longitude },
-    ...input.waypoints.map((w) => ({ latitude: w.latitude, longitude: w.longitude })),
-    { latitude: input.destination.latitude, longitude: input.destination.longitude },
-  ];
-
-  const routingAdapter = getRoutingAdapter();
-  const route = await routingAdapter.getRoute(waypoints);
-
   const elevationAdapter = getElevationAdapter();
-  const elevation = await elevationAdapter.getElevations(
+  const elevationPromise = elevationAdapter.getElevations(
     route.points.map((p) => ({ latitude: p.latitude, longitude: p.longitude })),
   );
+
+  // When running against live Postgres + PostGIS, run ST_DWithin in parallel with elevation
+  const postgisPromise = !env.USE_MOCK_DATA
+    ? findChargingStationsNearPolylineKm(route.coordinates, 5)
+        .then((rows) => (rows.length > 0 ? new Set(rows.map((r) => r.id)) : undefined))
+        .catch(() => undefined)
+    : Promise.resolve(undefined);
+
+  const [elevation, preFilteredStationIds] = await Promise.all([elevationPromise, postgisPromise]);
 
   const midIdx = Math.floor(route.points.length / 2);
   const startPt = route.points[0] ?? input.start;
@@ -438,20 +449,6 @@ export async function computeServerTripPlan(input: TripInput): Promise<ComputedT
     },
     departureAt: input.departureAt,
   });
-
-  // When running against live Postgres + PostGIS, use ST_DWithin polyline query for 5 km corridor
-  let preFilteredStationIds: Set<string> | undefined;
-  if (!env.USE_MOCK_DATA) {
-    try {
-      const nearbyRows = await findChargingStationsNearPolylineKm(route.coordinates, 5);
-      if (nearbyRows.length > 0) {
-        preFilteredStationIds = new Set(nearbyRows.map((r) => r.id));
-      }
-    } catch {
-      // Fallback to in-memory polyline distance filter if PostGIS call fails
-      preFilteredStationIds = undefined;
-    }
-  }
 
   return evaluateTripPlan({
     input,
