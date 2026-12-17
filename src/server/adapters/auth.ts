@@ -286,10 +286,21 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     return this.verifyAccessToken(token);
   }
 
+  private getAppBaseUrl(): string {
+    const configured = getEnv().NEXT_PUBLIC_APP_URL;
+    if (configured !== "http://localhost:3000") {
+      return configured;
+    }
+    const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+    if (vercelHost) {
+      return vercelHost.startsWith("http") ? vercelHost : `https://${vercelHost}`;
+    }
+    return configured;
+  }
+
   async sendMagicLink(email: string, redirectTo: string): Promise<MagicLinkResult> {
     const { url, anonKey } = this.getConfig();
-    const env = getEnv();
-    const callbackUrl = new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL);
+    const callbackUrl = new URL("/auth/callback", this.getAppBaseUrl());
     callbackUrl.searchParams.set("next", redirectTo || "/garage");
 
     const otpEndpoint = new URL(`${url}/auth/v1/otp`);
@@ -334,8 +345,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     name?: string,
   ): Promise<PasswordAuthResult> {
     const { url, anonKey } = this.getConfig();
-    const env = getEnv();
-    const callbackUrl = new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL);
+    const callbackUrl = new URL("/auth/callback", this.getAppBaseUrl());
     callbackUrl.searchParams.set("next", "/garage");
 
     const signupEndpoint = new URL(`${url}/auth/v1/signup`);
