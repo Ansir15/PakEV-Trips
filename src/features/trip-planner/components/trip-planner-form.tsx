@@ -458,19 +458,14 @@ export function TripPlannerForm({ brands, models, variants, destinations }: Trip
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    const fallback = destinations[0];
-                    if (!fallback) {
-                      return;
-                    }
                     setFormState((prev) => ({
                       ...prev,
                       waypoints: [
                         ...prev.waypoints,
                         {
-                          name: fallback.name,
-                          latitude: fallback.latitude,
-                          longitude: fallback.longitude,
-                          slug: fallback.slug,
+                          name: "",
+                          latitude: prev.start.latitude,
+                          longitude: prev.start.longitude,
                         },
                       ],
                     }));
@@ -491,9 +486,12 @@ export function TripPlannerForm({ brands, models, variants, destinations }: Trip
                   <PlaceAutocomplete
                     id={`waypoint-${index}`}
                     label={`${tf.waypointLabelPrefix} ${index + 1}`}
-                    placeholder={tf.startPlaceholder}
+                    placeholder={tf.waypointPlaceholder}
                     value={wp}
                     destinations={destinations}
+                    error={
+                      fieldErrors[`waypoints.${index}.name`] ?? fieldErrors[`waypoints.${index}`]
+                    }
                     onChange={(nextWp) =>
                       setFormState((prev) => {
                         const updated = [...prev.waypoints];

@@ -250,7 +250,7 @@ export function evaluateTripPlan(params: {
       })
     : null;
 
-  // Build readable timeline
+  // Build readable timeline (start -> charge stops & waypoints sorted by route km -> destination)
   const totalDist = Math.max(1, simulation.totalDistanceKm);
   const driveMins = simulation.totalDriveMinutes;
   const timeline: TimelineEvent[] = [
@@ -265,7 +265,9 @@ export function evaluateTripPlan(params: {
     },
   ];
 
+  const intermediateEvents: TimelineEvent[] = [];
   let elapsedChargeMinutes = 0;
+
   for (const stop of chargingPlan.stops) {
     const driveProgressMins = Math.round((stop.routeKm / totalDist) * driveMins);
     const arriveClock = formatClockAfterMinutes(
@@ -278,7 +280,7 @@ export function evaluateTripPlan(params: {
       driveProgressMins + elapsedChargeMinutes,
     );
 
-    timeline.push({
+    intermediateEvents.push({
       id: `stop-${stop.stationId}`,
       kind: "charge",
       title: stop.name,
@@ -292,6 +294,35 @@ export function evaluateTripPlan(params: {
       estimatedCostPkr: stop.estimatedCostPkr,
     });
   }
+
+  input.waypoints.forEach((wp, idx) => {
+    let bestKm = totalDist * 0.5;
+    let bestDist = Infinity;
+    let bestSoc = chargingPlan.arrivalSocPercent;
+
+    simulation.segments.forEach((seg, segIdx) => {
+      const d = Math.hypot(seg.latitude - wp.latitude, seg.longitude - wp.longitude);
+      if (d < bestDist) {
+        bestDist = d;
+        bestKm = seg.endDistanceKm;
+        bestSoc = chargingPlan.timelineProfile[segIdx]?.socPercent ?? seg.socPercent;
+      }
+    });
+
+    const driveProgressMins = Math.round((bestKm / totalDist) * driveMins);
+    intermediateEvents.push({
+      id: `waypoint-${idx}`,
+      kind: "waypoint",
+      title: wp.name,
+      subtitle: "Stop on the way",
+      distanceKm: Number(bestKm.toFixed(1)),
+      arrivalTimeLabel: formatClockAfterMinutes(input.departureAt, driveProgressMins),
+      socArrivePercent: Number(Math.max(0, bestSoc).toFixed(1)),
+    });
+  });
+
+  intermediateEvents.sort((a, b) => a.distanceKm - b.distanceKm);
+  timeline.push(...intermediateEvents);
 
   timeline.push({
     id: "destination",

@@ -195,13 +195,22 @@ export function TripResultView({ trip, editQuery, plan }: TripResultViewProps) {
                 </h1>
                 <p className="mt-1 text-base text-foreground/90">{plan.verdictReason}</p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {trip.start.name} → {trip.destination.name} · {COPY.app.disclaimer}
+                  {[
+                    trip.start.name,
+                    ...trip.waypoints.map((wp) => `${pr.metrics.viaPrefix} ${wp.name}`),
+                    trip.destination.name,
+                  ].join(" → ")}{" "}
+                  · {COPY.app.disclaimer}
                 </p>
               </div>
             </div>
 
-            <div className="shrink-0 rounded-2xl border border-border bg-background/80 p-3 sm:w-56">
+            <div className="shrink-0 space-y-2 rounded-2xl border border-border bg-background/80 p-3 sm:w-60">
+              <p className="text-xs font-medium text-muted-foreground">
+                {pr.metrics.startedAtLabel}: {trip.currentChargePercent}%
+              </p>
               <BatteryGauge
+                label={pr.metrics.arrivalChargeLabel}
                 chargePercent={Math.max(0, Math.round(plan.chargingPlan.arrivalSocPercent))}
                 healthPercent={trip.batteryHealthPercent}
               />

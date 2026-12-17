@@ -227,6 +227,7 @@ export const COPY = {
     addWaypointButton: "Add a stop on the way",
     removeWaypointLabel: "Remove stop",
     waypointLabelPrefix: "Stop",
+    waypointPlaceholder: "Search or pick a stop on the way",
     relativeHouseToggle: "Destination is a relative's house",
     relativeChargingTypeLabel: "Charging available at their house",
     relativeChargingOptions: {
@@ -291,6 +292,8 @@ export const COPY = {
       totalTimeLabel: "Total trip time",
       energyUsedLabel: "Battery energy used",
       arrivalChargeLabel: "Battery left at end",
+      startedAtLabel: "Started at",
+      viaPrefix: "via",
       realRangeLabel: "Real range on this route",
       weatherLabel: "Trip weather",
       evCostLabel: "EV trip cost (est.)",
