@@ -82,6 +82,18 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     await page.getByRole("button", { name: `${COPY.garage.deleteButton} Family BYD` }).click();
     await expect(page.getByText("Family BYD")).toBeHidden();
     await expect(page.getByText(COPY.garage.emptyTitle)).toBeVisible();
+
+    // Account card renders Sign in, Create account, and Email link tabs with inline validation
+    await expect(page.getByRole("tab", { name: COPY.garage.authTabSignIn })).toBeVisible();
+    await expect(page.getByRole("tab", { name: COPY.garage.authTabMagicLink })).toBeVisible();
+    await page.getByRole("tab", { name: COPY.garage.authTabSignUp }).click();
+    await page.locator("#signup-email").fill("test-driver@example.com");
+    await page.locator("#signup-password").fill("Password123");
+    await page.locator("#signup-confirm").fill("Mismatch123");
+    await page.getByRole("button", { name: COPY.garage.authSignUpButton }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: COPY.garage.authPasswordMismatchError }),
+    ).toBeVisible();
   });
 
   test("browses /vehicles, opens detail page, and launches /plan with that vehicle", async ({

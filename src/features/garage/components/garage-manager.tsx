@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Mail, Pencil, Star, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { VehicleIllustration } from "@/components/vehicle-illustration";
 import { COPY } from "@/content/copy";
@@ -36,15 +38,21 @@ interface GarageManagerProps {
 }
 
 export function GarageManager({ brands, models, variants, initialUser }: GarageManagerProps) {
+  const router = useRouter();
   const { showToast } = useToast();
   const [user, setUser] = React.useState<AuthUser | null>(initialUser);
   const [items, setItems] = React.useState<GarageVehicle[]>([]);
   const [hydrated, setHydrated] = React.useState(false);
 
   // Auth form state
+  const [authTab, setAuthTab] = React.useState<"signin" | "signup" | "magic">("signin");
   const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [fullName, setFullName] = React.useState("");
   const [authLoading, setAuthLoading] = React.useState(false);
   const [authMessage, setAuthMessage] = React.useState<string | null>(null);
+  const [authError, setAuthError] = React.useState<string | null>(null);
   const [mockVerifyUrl, setMockVerifyUrl] = React.useState<string | null>(null);
 
   // Add vehicle state
@@ -121,10 +129,86 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
     };
   }, [user, loadRemoteGarage]);
 
+  const handlePasswordSignIn = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAuthLoading(true);
+    setAuthMessage(null);
+    setAuthError(null);
+    setMockVerifyUrl(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const json = (await res.json()) as { user?: AuthUser | null; error?: string };
+      if (!res.ok || !json.user) {
+        setAuthError(json.error ?? COPY.errors.genericMessage);
+        return;
+      }
+      setUser(json.user);
+      setPassword("");
+      showToast({ title: COPY.garage.authSignedInSuccess });
+      router.refresh();
+    } catch {
+      setAuthError(COPY.errors.genericMessage);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handlePasswordSignUp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setAuthMessage(null);
+    setAuthError(null);
+    setMockVerifyUrl(null);
+
+    if (password.length < 8) {
+      setAuthError(COPY.garage.authPasswordMinLengthError);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setAuthError(COPY.garage.authPasswordMismatchError);
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, name: fullName }),
+      });
+      const json = (await res.json()) as {
+        user?: AuthUser | null;
+        needsEmailConfirmation?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        setAuthError(json.error ?? COPY.errors.genericMessage);
+        return;
+      }
+      if (json.user && !json.needsEmailConfirmation) {
+        setUser(json.user);
+        setPassword("");
+        setConfirmPassword("");
+        showToast({ title: COPY.garage.authAccountCreatedSuccess });
+        router.refresh();
+      } else {
+        setAuthMessage(COPY.garage.authCheckEmailConfirmMessage);
+      }
+    } catch {
+      setAuthError(COPY.errors.genericMessage);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const handleSendMagicLink = async (event: React.FormEvent) => {
     event.preventDefault();
     setAuthLoading(true);
     setAuthMessage(null);
+    setAuthError(null);
     setMockVerifyUrl(null);
     try {
       const res = await fetch("/api/auth/magic-link", {
@@ -138,7 +222,7 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
         error?: string;
       };
       if (!res.ok) {
-        setAuthMessage(json.error ?? COPY.errors.genericMessage);
+        setAuthError(json.error ?? COPY.errors.genericMessage);
         return;
       }
       if (json.mode === "mock" && json.devVerifyUrl) {
@@ -148,7 +232,7 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
         setAuthMessage(COPY.garage.authSupabaseSentMessage);
       }
     } catch {
-      setAuthMessage(COPY.errors.genericMessage);
+      setAuthError(COPY.errors.genericMessage);
     } finally {
       setAuthLoading(false);
     }
@@ -157,7 +241,10 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
   const handleSignOut = async () => {
     await fetch("/api/auth/session", { method: "DELETE" });
     setUser(null);
+    setAuthMessage(null);
+    setAuthError(null);
     setItems(readGarageFromStorage());
+    router.refresh();
   };
 
   const handleAddVehicle = async (event: React.FormEvent) => {
@@ -473,7 +560,7 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
         </CardContent>
       </Card>
 
-      {/* Optional Magic-Link Sign-In Card */}
+      {/* Account Sign-In / Sign-Up / Magic-Link Card */}
       <Card className="bg-muted/30">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -490,23 +577,140 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
               {g.authSignOutButton}
             </Button>
           ) : (
-            <form onSubmit={handleSendMagicLink} className="space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="flex-1 space-y-1.5">
-                  <Label htmlFor="auth-email">{g.authEmailLabel}</Label>
-                  <Input
-                    id="auth-email"
-                    type="email"
-                    required
-                    value={email}
-                    placeholder={g.authEmailPlaceholder}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+            <div className="space-y-4">
+              <Tabs
+                value={authTab}
+                onValueChange={(value) => {
+                  setAuthTab(value as "signin" | "signup" | "magic");
+                  setAuthError(null);
+                  setAuthMessage(null);
+                  setMockVerifyUrl(null);
+                }}
+              >
+                <TabsList>
+                  <TabsTrigger value="signin">{g.authTabSignIn}</TabsTrigger>
+                  <TabsTrigger value="signup">{g.authTabSignUp}</TabsTrigger>
+                  <TabsTrigger value="magic">{g.authTabMagicLink}</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="signin" className="pt-3">
+                  <form onSubmit={handlePasswordSignIn} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signin-email">{g.authEmailLabel}</Label>
+                        <Input
+                          id="signin-email"
+                          type="email"
+                          required
+                          value={email}
+                          placeholder={g.authEmailPlaceholder}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signin-password">{g.authPasswordLabel}</Label>
+                        <Input
+                          id="signin-password"
+                          type="password"
+                          required
+                          minLength={6}
+                          value={password}
+                          placeholder={g.authPasswordPlaceholder}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <Button type="submit" disabled={authLoading}>
+                      {authLoading ? g.authSigningInButton : g.authSignInButton}
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="signup" className="pt-3">
+                  <form onSubmit={handlePasswordSignUp} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signup-name">{g.authNameLabel}</Label>
+                        <Input
+                          id="signup-name"
+                          type="text"
+                          value={fullName}
+                          placeholder={g.authNamePlaceholder}
+                          onChange={(e) => setFullName(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signup-email">{g.authEmailLabel}</Label>
+                        <Input
+                          id="signup-email"
+                          type="email"
+                          required
+                          value={email}
+                          placeholder={g.authEmailPlaceholder}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signup-password">{g.authPasswordLabel}</Label>
+                        <Input
+                          id="signup-password"
+                          type="password"
+                          required
+                          minLength={8}
+                          value={password}
+                          placeholder={g.authPasswordPlaceholder}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="signup-confirm">{g.authConfirmPasswordLabel}</Label>
+                        <Input
+                          id="signup-confirm"
+                          type="password"
+                          required
+                          minLength={8}
+                          value={confirmPassword}
+                          placeholder={g.authPasswordPlaceholder}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <Button type="submit" disabled={authLoading}>
+                      {authLoading ? g.authCreatingAccountButton : g.authSignUpButton}
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="magic" className="pt-3">
+                  <form onSubmit={handleSendMagicLink} className="space-y-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <div className="flex-1 space-y-1.5">
+                        <Label htmlFor="auth-email">{g.authEmailLabel}</Label>
+                        <Input
+                          id="auth-email"
+                          type="email"
+                          required
+                          value={email}
+                          placeholder={g.authEmailPlaceholder}
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                      </div>
+                      <Button type="submit" variant="secondary" disabled={authLoading}>
+                        {authLoading ? g.authSendingButton : g.authSendLinkButton}
+                      </Button>
+                    </div>
+                  </form>
+                </TabsContent>
+              </Tabs>
+
+              {authError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-accent bg-accent-soft/70 p-3 text-sm text-accent-soft-foreground"
+                >
+                  {authError}
                 </div>
-                <Button type="submit" variant="secondary" disabled={authLoading}>
-                  {authLoading ? g.authSendingButton : g.authSendLinkButton}
-                </Button>
-              </div>
+              ) : null}
 
               {authMessage ? (
                 <div className="space-y-2 rounded-xl border border-border bg-card p-3 text-sm">
@@ -518,7 +722,7 @@ export function GarageManager({ brands, models, variants, initialUser }: GarageM
                   ) : null}
                 </div>
               ) : null}
-            </form>
+            </div>
           )}
         </CardContent>
       </Card>
