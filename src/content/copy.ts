@@ -420,6 +420,13 @@ export const COPY = {
     toastDeleted: "Vehicle removed",
     toastDefaultUpdated: "Default vehicle updated",
     defaultNicknameFallback: "My EV",
+    authCallback: {
+      signingInTitle: "Signing you in...",
+      signingInBody: "Just a moment while we open your account.",
+      errorTitle: "Sign-in link expired or invalid",
+      errorBody: "Please request a new magic sign-in link from My Garage.",
+      backToGarageButton: "Back to My Garage",
+    },
   },
   vehiclesPage: {
     title: "EVs in Pakistan",

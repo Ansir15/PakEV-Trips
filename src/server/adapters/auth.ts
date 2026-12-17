@@ -96,13 +96,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     };
   }
 
-  async getCurrentUser(): Promise<AuthUser | null> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(SUPABASE_ACCESS_COOKIE)?.value;
-    if (!token) {
-      return null;
-    }
-
+  async verifyAccessToken(token: string): Promise<AuthUser | null> {
     const { url, anonKey } = this.getConfig();
     try {
       const response = await fetch(`${url}/auth/v1/user`, {
@@ -129,10 +123,41 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     }
   }
 
+  async verifyOtpTokenHash(tokenHash: string, type = "magiclink"): Promise<string | null> {
+    const { url, anonKey } = this.getConfig();
+    try {
+      const response = await fetch(`${url}/auth/v1/verify`, {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ token_hash: tokenHash, type }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) {
+        return null;
+      }
+      const json = (await response.json()) as { access_token?: string };
+      return typeof json.access_token === "string" ? json.access_token : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async getCurrentUser(): Promise<AuthUser | null> {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SUPABASE_ACCESS_COOKIE)?.value;
+    if (!token) {
+      return null;
+    }
+    return this.verifyAccessToken(token);
+  }
+
   async sendMagicLink(email: string, redirectTo: string): Promise<MagicLinkResult> {
     const { url, anonKey } = this.getConfig();
     const env = getEnv();
-    const callbackUrl = new URL("/api/auth/callback", env.NEXT_PUBLIC_APP_URL);
+    const callbackUrl = new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL);
     callbackUrl.searchParams.set("next", redirectTo || "/garage");
 
     const response = await fetch(`${url}/auth/v1/otp`, {
