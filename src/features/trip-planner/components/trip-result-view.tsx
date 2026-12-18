@@ -244,7 +244,7 @@ export function TripResultView({ trip, editQuery, plan }: TripResultViewProps) {
               </Button>
             ) : (
               <Button asChild variant="ghost">
-                <Link href="/garage">
+                <Link href="/login">
                   <BookmarkPlus className="h-4 w-4" />
                   {pr.actions.signInToSave}
                 </Link>

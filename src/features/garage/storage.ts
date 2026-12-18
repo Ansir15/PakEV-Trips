@@ -3,12 +3,16 @@ import { garageVehicleSchema, type GarageVehicle } from "./schemas";
 
 export const GARAGE_STORAGE_KEY = "pakev_garage_v1";
 
-export function readGarageFromStorage(): GarageVehicle[] {
+function getScopedStorageKey(userId?: string): string {
+  return userId ? `${GARAGE_STORAGE_KEY}:${userId}` : GARAGE_STORAGE_KEY;
+}
+
+export function readGarageFromStorage(userId?: string): GarageVehicle[] {
   if (typeof window === "undefined") {
     return [];
   }
   try {
-    const raw = window.localStorage.getItem(GARAGE_STORAGE_KEY);
+    const raw = window.localStorage.getItem(getScopedStorageKey(userId));
     if (!raw) {
       return [];
     }
@@ -19,12 +23,12 @@ export function readGarageFromStorage(): GarageVehicle[] {
   }
 }
 
-export function writeGarageToStorage(items: GarageVehicle[]): void {
+export function writeGarageToStorage(items: GarageVehicle[], userId?: string): void {
   if (typeof window === "undefined") {
     return;
   }
   try {
-    window.localStorage.setItem(GARAGE_STORAGE_KEY, JSON.stringify(items));
+    window.localStorage.setItem(getScopedStorageKey(userId), JSON.stringify(items));
   } catch {
     // Ignore storage quota errors cleanly
   }

@@ -62,30 +62,22 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     expect(page.url()).toContain("v=byd-seal");
   });
 
-  test("adds, persists, and removes a vehicle in My Garage", async ({ page }) => {
+  test("protects My Garage behind sign-in and keeps each user's vehicles isolated", async ({
+    page,
+    request,
+  }) => {
     await page.goto("/garage");
 
     await expect(
       page.getByRole("heading", { level: 1, name: COPY.garage.pageTitle }),
     ).toBeVisible();
 
-    await page.getByLabel(COPY.garage.nicknameLabel).fill("Family BYD");
-    await page.getByRole("button", { name: COPY.garage.saveButton }).click();
-
-    await expect(page.getByText("Family BYD")).toBeVisible();
-
-    // Persists in localStorage after reload
-    await page.reload();
-    await expect(page.getByText("Family BYD")).toBeVisible();
-
-    // Remove the vehicle
-    await page.getByRole("button", { name: `${COPY.garage.deleteButton} Family BYD` }).click();
-    await expect(page.getByText("Family BYD")).toBeHidden();
-    await expect(page.getByText(COPY.garage.emptyTitle)).toBeVisible();
-
-    // Account card renders Sign in, Create account, and Email link tabs with inline validation
+    // Signed-out visitors see Sign in / Create account up front and locked garage message
+    await expect(page.getByText(COPY.garage.lockedTitle)).toBeVisible();
     await expect(page.getByRole("tab", { name: COPY.garage.authTabSignIn })).toBeVisible();
     await expect(page.getByRole("tab", { name: COPY.garage.authTabMagicLink })).toBeVisible();
+
+    // Inline password validation works on Create account tab
     await page.getByRole("tab", { name: COPY.garage.authTabSignUp }).click();
     await page.locator("#signup-email").fill("test-driver@example.com");
     await page.locator("#signup-password").fill("Password123");
@@ -94,6 +86,42 @@ test.describe("Phase 2A: Trip Planner, Garage & Vehicles", () => {
     await expect(
       page.getByRole("alert").filter({ hasText: COPY.garage.authPasswordMismatchError }),
     ).toBeVisible();
+
+    // Verify dedicated /login page is accessible
+    await page.goto("/login");
+    await expect(page.getByRole("heading", { level: 1, name: COPY.loginPage.title })).toBeVisible();
+
+    // Full multi-user isolation flow when running with mock auth provider
+    const sessionRes = await request.get("/api/auth/session");
+    const sessionJson = (await sessionRes.json()) as { provider?: string };
+    if (sessionJson.provider === "mock") {
+      const userAEmail = `driver-a-${Date.now()}@pakev.test`;
+      const userBEmail = `driver-b-${Date.now()}@pakev.test`;
+
+      await page.getByRole("tab", { name: COPY.garage.authTabSignUp }).click();
+      await page.locator("#signup-email").fill(userAEmail);
+      await page.locator("#signup-password").fill("Password123");
+      await page.locator("#signup-confirm").fill("Password123");
+      await page.getByRole("button", { name: COPY.garage.authSignUpButton }).click();
+
+      await expect(page).toHaveURL(/\/garage$/);
+      await page.getByLabel(COPY.garage.nicknameLabel).fill("User A BYD");
+      await page.getByRole("button", { name: COPY.garage.saveButton }).click();
+      await expect(page.getByText("User A BYD")).toBeVisible();
+
+      await page.getByRole("button", { name: COPY.garage.authSignOutButton }).click();
+      await expect(page.getByText("User A BYD")).toBeHidden();
+      await expect(page.getByText(COPY.garage.lockedTitle)).toBeVisible();
+
+      await page.getByRole("tab", { name: COPY.garage.authTabSignUp }).click();
+      await page.locator("#signup-email").fill(userBEmail);
+      await page.locator("#signup-password").fill("Password123");
+      await page.locator("#signup-confirm").fill("Password123");
+      await page.getByRole("button", { name: COPY.garage.authSignUpButton }).click();
+
+      await expect(page.getByText(COPY.garage.emptyTitle)).toBeVisible();
+      await expect(page.getByText("User A BYD")).toHaveCount(0);
+    }
   });
 
   test("browses /vehicles, opens detail page, and launches /plan with that vehicle", async ({

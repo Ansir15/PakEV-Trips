@@ -83,16 +83,27 @@ test.describe("PakEV Trips Phase 1 landing page", () => {
     await expect(page).toHaveURL(/\/#destinations$/);
   });
 
-  test("toggles dark mode cleanly and remembers the choice after reload", async ({ page }) => {
+  test("stays in light mode and shows Sign in and Create account in the header", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/");
 
-    const toggle = page.getByRole("button", { name: COPY.nav.themeToggleLabel });
-    await expect(toggle).toBeVisible();
-    await toggle.click();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await expect(page.getByRole("button", { name: COPY.nav.themeToggleLabel })).toHaveCount(0);
 
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await page.reload();
-    await expect(page.locator("html")).toHaveClass(/dark/);
+    if (isMobile) {
+      await page.getByRole("button", { name: COPY.nav.openMenuLabel }).click();
+      await expect(
+        page.locator("#mobile-nav").getByRole("link", { name: COPY.nav.signIn }),
+      ).toBeVisible();
+      await expect(
+        page.locator("#mobile-nav").getByRole("link", { name: COPY.nav.createAccount }),
+      ).toBeVisible();
+    } else {
+      await expect(page.getByRole("link", { name: COPY.nav.signIn }).first()).toBeVisible();
+      await expect(page.getByRole("link", { name: COPY.nav.createAccount }).first()).toBeVisible();
+    }
   });
 
   test("exposes healthy /api/health endpoint in mock mode", async ({ request }) => {

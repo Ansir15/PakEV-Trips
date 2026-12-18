@@ -36,7 +36,13 @@ export interface GarageRepository {
   remove(user: AuthUser, id: string): Promise<boolean>;
 }
 
-const mockStore = new Map<string, SavedGarageRecord[]>();
+const globalGarageStore = globalThis as typeof globalThis & {
+  __pakevMockGarage?: Map<string, SavedGarageRecord[]>;
+};
+
+const mockStore =
+  globalGarageStore.__pakevMockGarage ??
+  (globalGarageStore.__pakevMockGarage = new Map<string, SavedGarageRecord[]>());
 
 export class MockGarageRepository implements GarageRepository {
   async listByUser(user: AuthUser): Promise<SavedGarageRecord[]> {

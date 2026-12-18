@@ -1,4 +1,4 @@
-import { Bike, BusFront, CarFront } from "lucide-react";
+import { Bike, BusFront, CarFront, CarTaxiFront } from "lucide-react";
 import type { VehicleType } from "@/server/adapters/catalog";
 import { cn } from "@/lib/utils";
 
@@ -39,20 +39,7 @@ export function VehicleIllustration({
       ) : vehicleType === "van" ? (
         <BusFront className="h-8 w-8" aria-hidden="true" />
       ) : vehicleType === "rickshaw" ? (
-        <svg
-          viewBox="0 0 48 32"
-          className="h-8 w-11 stroke-current"
-          fill="none"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M8 22V12l8-6h14l6 10v6" />
-          <path d="M16 6v10h18" />
-          <circle cx="13" cy="24" r="4" />
-          <circle cx="33" cy="24" r="4" />
-        </svg>
+        <CarTaxiFront className="h-8 w-8" aria-hidden="true" />
       ) : (
         <CarFront className="h-8 w-8" aria-hidden="true" />
       )}

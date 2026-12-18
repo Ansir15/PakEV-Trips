@@ -4,14 +4,16 @@ import {
   AlertTriangle,
   ArrowRight,
   BatteryCharging,
+  CarFront,
   CloudSun,
+  LogIn,
   MapPin,
+  Route,
   ShieldCheck,
   Smartphone,
   Zap,
 } from "lucide-react";
 import { BatteryGauge } from "@/components/battery-gauge";
-import { FadeIn } from "@/components/fade-in";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { SectionHeader } from "@/components/section-header";
@@ -22,6 +24,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { COPY } from "@/content/copy";
 import { summarizeDestinationsWithChargers } from "@/features/chargers/queries";
 import { getCatalogAdapter } from "@/server/adapters/catalog";
+
+const STEP_ICONS = [CarFront, Route, BatteryCharging] as const;
 
 const FEATURE_ICONS = {
   "real-range": BatteryCharging,
@@ -157,15 +161,21 @@ export default function HomePage() {
                 {COPY.hero.subtitle}
               </p>
 
-              <div className="flex flex-col items-start gap-3 pt-1 sm:flex-row sm:items-center">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button asChild size="lg">
                   <Link href="/plan">
                     <span>{COPY.buttons.planTrip}</span>
                     <ArrowRight className="h-5 w-5" aria-hidden="true" />
                   </Link>
                 </Button>
-                <p className="text-sm text-muted-foreground">{COPY.hero.secondaryNote}</p>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/login">
+                    <LogIn className="h-5 w-5" aria-hidden="true" />
+                    <span>{COPY.buttons.signInOrCreateAccount}</span>
+                  </Link>
+                </Button>
               </div>
+              <p className="text-sm text-muted-foreground">{COPY.hero.secondaryNote}</p>
             </div>
 
             <div className="lg:col-span-5">
@@ -207,19 +217,25 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
             <SectionHeader title={howItWorks.title} description={howItWorks.subtitle} />
             <div className="grid gap-5 md:grid-cols-3">
-              {howItWorks.steps.map((item, idx) => (
-                <FadeIn key={item.step} delay={idx * 0.05}>
-                  <Card className="h-full">
+              {howItWorks.steps.map((item, idx) => {
+                const StepIcon = STEP_ICONS[idx] ?? CarFront;
+                return (
+                  <Card key={item.step} className="h-full">
                     <CardHeader className="space-y-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
-                        {item.step}
-                      </span>
+                      <div className="flex items-center justify-between">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
+                          {item.step}
+                        </span>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                          <StepIcon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                      </div>
                       <CardTitle>{item.title}</CardTitle>
                       <CardDescription>{item.description}</CardDescription>
                     </CardHeader>
                   </Card>
-                </FadeIn>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -229,31 +245,29 @@ export default function HomePage() {
           <div className="mx-auto w-full max-w-5xl space-y-8 px-4 sm:px-6">
             <SectionHeader title={features.title} description={features.subtitle} />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {features.items.map((item, idx) => {
+              {features.items.map((item) => {
                 const Icon =
                   FEATURE_ICONS[item.id as keyof typeof FEATURE_ICONS] ?? BatteryCharging;
                 const isWarning = item.id === "danger-zones";
 
                 return (
-                  <FadeIn key={item.id} delay={idx * 0.04}>
-                    <Card className="h-full">
-                      <CardHeader className="space-y-2.5">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                            isWarning
-                              ? "bg-accent-soft text-accent-soft-foreground"
-                              : "bg-secondary text-primary"
-                          }`}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
-                        </div>
-                        <CardTitle className="text-lg">{item.title}</CardTitle>
-                        <CardDescription className="text-sm sm:text-base">
-                          {item.description}
-                        </CardDescription>
-                      </CardHeader>
-                    </Card>
-                  </FadeIn>
+                  <Card key={item.id} className="h-full">
+                    <CardHeader className="space-y-2.5">
+                      <div
+                        className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                          isWarning
+                            ? "bg-accent-soft text-accent-soft-foreground"
+                            : "bg-secondary text-primary"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <CardTitle className="text-lg">{item.title}</CardTitle>
+                      <CardDescription className="text-sm sm:text-base">
+                        {item.description}
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
                 );
               })}
             </div>

@@ -117,44 +117,58 @@ export function TripPlannerForm({ brands, models, variants, destinations }: Trip
         }
       }
 
-      setSavedGarage(readGarageFromStorage());
       setHydrated(true);
     });
 
-    fetch("/api/garage")
+    fetch("/api/auth/session")
       .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (
-          json: {
-            items?: Array<{
-              id: string;
-              variantId: string;
-              batteryHealthPercent: number;
-              nickname: string;
-              isDefault: boolean;
-              createdAt: string;
-            }>;
-          } | null,
-        ) => {
-          if (active && json?.items && json.items.length > 0) {
-            const remoteItems: GarageVehicle[] = json.items.map((item) => ({
-              id: item.id,
-              nickname: item.nickname,
-              batteryHealthPercent: item.batteryHealthPercent,
-              isDefault: item.isDefault,
-              source: "catalog",
-              variantId: item.variantId,
-              createdAt: item.createdAt,
-            }));
-            setSavedGarage((prev) => {
-              const existingIds = new Set(remoteItems.map((i) => i.id));
-              return [...remoteItems, ...prev.filter((p) => !existingIds.has(p.id))];
-            });
+      .then(async (sessionJson: { user?: { id: string } | null } | null) => {
+        if (!active || !sessionJson?.user?.id) {
+          if (active) {
+            setSavedGarage([]);
           }
-        },
-      )
+          return;
+        }
+        const userId = sessionJson.user.id;
+        const scopedManual = readGarageFromStorage(userId).filter(
+          (item) => item.source === "manual",
+        );
+
+        const garageRes = await fetch("/api/garage").catch(() => null);
+        if (!garageRes || !garageRes.ok) {
+          if (active) {
+            setSavedGarage(scopedManual);
+          }
+          return;
+        }
+        const garageJson = (await garageRes.json()) as {
+          items?: Array<{
+            id: string;
+            variantId: string;
+            batteryHealthPercent: number;
+            nickname: string;
+            isDefault: boolean;
+            createdAt: string;
+          }>;
+        };
+        if (!active) {
+          return;
+        }
+        const remoteItems: GarageVehicle[] = (garageJson.items ?? []).map((item) => ({
+          id: item.id,
+          nickname: item.nickname,
+          batteryHealthPercent: item.batteryHealthPercent,
+          isDefault: item.isDefault,
+          source: "catalog",
+          variantId: item.variantId,
+          createdAt: item.createdAt,
+        }));
+        setSavedGarage([...remoteItems, ...scopedManual]);
+      })
       .catch(() => {
-        // Ignore offline/unauthenticated garage sync
+        if (active) {
+          setSavedGarage([]);
+        }
       });
 
     return () => {
